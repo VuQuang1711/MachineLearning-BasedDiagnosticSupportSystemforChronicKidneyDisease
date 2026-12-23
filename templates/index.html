@@ -271,7 +271,8 @@
                   <th>PHÒNG / GIƯỜNG</th>
                   <th>TRIỆU CHỨNG BAN ĐẦU</th>
                   <th>MỨC LỌC eGFR</th>
-                  <th>TRẠNG THÁI</th>
+                  <th>TRẠNG THÁI LÂM SÀNG</th>
+                  <th>TÌNH TRẠNG TIẾP NHẬN</th>
                   <th>THAO TÁC</th>
                 </tr>
               </thead>
@@ -319,11 +320,13 @@
               <label>eGFR
                 <input type="text" id="patientEditorEgfr" maxlength="100">
               </label>
-              <label>Trạng thái
+              <label>Tình trạng tiếp nhận
                 <select id="patientEditorStatus">
-                  <option value="waiting">Chờ hội chẩn</option>
-                  <option value="critical">Nguy cơ cao</option>
-                  <option value="analyzed">Đã phân tích</option>
+                  <option value="admitted_waiting">Đã nhập viện, chờ khám</option>
+                  <option value="in_exam">Đang khám</option>
+                  <option value="examined">Đã khám</option>
+                  <option value="follow_up">Tái khám</option>
+                  <option value="discharged">Đã xuất viện</option>
                 </select>
               </label>
               <label class="patient-editor-full">Triệu chứng ban đầu

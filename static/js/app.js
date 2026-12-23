@@ -665,6 +665,14 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   // 6. RENDER DANH SÁCH BỆNH NHÂN TIẾP NHẬN
   // ==========================================
+  const ADMISSION_STATUS_OPTIONS = [
+    ["admitted_waiting", "Đã nhập viện, chờ khám"],
+    ["in_exam", "Đang khám"],
+    ["examined", "Đã khám"],
+    ["follow_up", "Tái khám"],
+    ["discharged", "Đã xuất viện"]
+  ];
+
   function renderPatientTable(filterQuery = "") {
     if (!patientQueueTableBody) return;
     patientQueueTableBody.innerHTML = "";
@@ -679,7 +687,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (filtered.length === 0) {
       const row = document.createElement("tr");
       const cell = document.createElement("td");
-      cell.colSpan = 9;
+      cell.colSpan = 10;
       cell.style.cssText = "text-align:center;padding:20px;color:#64748b;";
       cell.textContent = q
         ? `Không tìm thấy bệnh nhân nào phù hợp với từ khóa "${filterQuery}".`
@@ -734,14 +742,31 @@ document.addEventListener("DOMContentLoaded", () => {
       statusBadge.textContent = p.statusText;
       statusCell.appendChild(statusBadge);
 
+      const admissionStatusCell = document.createElement("td");
+      const admissionStatusSelect = document.createElement("select");
+      admissionStatusSelect.className = "patient-admission-status";
+      admissionStatusSelect.dataset.mrn = p.mrn;
+      ADMISSION_STATUS_OPTIONS.forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        admissionStatusSelect.appendChild(option);
+      });
+      admissionStatusSelect.value = p.admissionStatus || "admitted_waiting";
+      admissionStatusCell.appendChild(admissionStatusSelect);
+
       const actionsCell = document.createElement("td");
       const actions = document.createElement("div");
       actions.className = "patient-row-actions";
-      [
-        ["select", "btn-select-patient", "🩺 Chọn Khám"],
+      const patientActions = [];
+      if ((p.admissionStatus || "admitted_waiting") !== "discharged") {
+        patientActions.push(["select", "btn-select-patient", "🩺 Chọn Khám"]);
+      }
+      patientActions.push(
         ["edit", "btn-edit-patient", "✏️ Sửa"],
         ["delete", "btn-delete-patient", "🗑️ Xóa"]
-      ].forEach(([action, className, label]) => {
+      );
+      patientActions.forEach(([action, className, label]) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = className;
@@ -754,7 +779,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       [
         mrnCell, nameCell, ageCell, bhytCell, bedCell,
-        symptomsCell, egfrCell, statusCell, actionsCell
+        symptomsCell, egfrCell, statusCell, admissionStatusCell, actionsCell
       ].forEach(cell => tr.appendChild(cell));
 
       patientQueueTableBody.appendChild(tr);
@@ -769,7 +794,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadPatients() {
     if (patientQueueTableBody) {
-      patientQueueTableBody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:20px;color:#64748b;">Đang tải danh sách bệnh nhân...</td></tr>`;
+      patientQueueTableBody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:20px;color:#64748b;">Đang tải danh sách bệnh nhân...</td></tr>`;
     }
     try {
       const response = await fetch("/api/patients");
@@ -782,7 +807,7 @@ document.addEventListener("DOMContentLoaded", () => {
       renderPatientTable(patientFilterInput ? patientFilterInput.value : "");
     } catch (error) {
       if (patientQueueTableBody) {
-        patientQueueTableBody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:20px;color:#dc2626;"></td></tr>`;
+        patientQueueTableBody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:20px;color:#dc2626;"></td></tr>`;
         patientQueueTableBody.querySelector("td").textContent = `Lỗi tải danh sách bệnh nhân: ${error.message}`;
       }
       console.error("Lỗi tải danh sách bệnh nhân:", error);
@@ -806,7 +831,9 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("patientEditorContact").value = patient ? patient.contact : "";
     document.getElementById("patientEditorDoctor").value = patient ? patient.doctor : "";
     document.getElementById("patientEditorEgfr").value = patient ? patient.egfrEst : "Chưa xét nghiệm";
-    document.getElementById("patientEditorStatus").value = patient ? patient.status : "waiting";
+    document.getElementById("patientEditorStatus").value = patient
+      ? patient.admissionStatus || "admitted_waiting"
+      : "admitted_waiting";
     document.getElementById("patientEditorSymptoms").value = patient ? patient.symptoms : "";
     renderPatientLabFields(patient);
     patientEditorDialog.showModal();
@@ -862,6 +889,48 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (patientQueueTableBody) {
+    patientQueueTableBody.addEventListener("change", async event => {
+      const select = event.target.closest(".patient-admission-status");
+      if (!select) return;
+      const patient = PATIENT_DATABASE.find(record => record.mrn === select.dataset.mrn);
+      if (!patient) return;
+
+      const previousStatus = patient.admissionStatus || "admitted_waiting";
+      const updatedStatus = select.value;
+      select.disabled = true;
+      try {
+        const response = await fetch(`/api/patients/${encodeURIComponent(patient.mrn)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...patient, admissionStatus: updatedStatus })
+        });
+        const result = await response.json();
+        if (!response.ok || result.status !== "success") {
+          throw new Error(result.message || "Không thể cập nhật tình trạng tiếp nhận.");
+        }
+        patient.admissionStatus = updatedStatus;
+        const row = select.closest("tr");
+        const actions = row ? row.querySelector(".patient-row-actions") : null;
+        const selectButton = actions ? actions.querySelector('[data-action="select"]') : null;
+        if (updatedStatus === "discharged" && selectButton) {
+          selectButton.remove();
+        } else if (updatedStatus !== "discharged" && actions && !selectButton) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "btn-select-patient";
+          button.dataset.action = "select";
+          button.dataset.mrn = patient.mrn;
+          button.textContent = "🩺 Chọn Khám";
+          actions.prepend(button);
+        }
+      } catch (error) {
+        select.value = previousStatus;
+        window.alert(error.message);
+      } finally {
+        select.disabled = false;
+      }
+    });
+
     patientQueueTableBody.addEventListener("click", async event => {
       const button = event.target.closest("button[data-action]");
       if (!button) return;
@@ -896,7 +965,7 @@ document.addEventListener("DOMContentLoaded", () => {
     patientEditorForm.addEventListener("submit", async event => {
       event.preventDefault();
       const existing = PATIENT_DATABASE.find(patient => patient.mrn === editingPatientMrn);
-      const status = document.getElementById("patientEditorStatus").value;
+      const admissionStatus = document.getElementById("patientEditorStatus").value;
       const labData = {};
       PATIENT_LAB_FIELDS.forEach(key => {
         const input = document.getElementById(`patientEditorLab_${key}`);
@@ -916,10 +985,9 @@ document.addEventListener("DOMContentLoaded", () => {
         doctor: document.getElementById("patientEditorDoctor").value.trim(),
         egfrEst: document.getElementById("patientEditorEgfr").value.trim(),
         symptoms: document.getElementById("patientEditorSymptoms").value.trim(),
-        status,
-        statusText: existing && existing.status === status
-          ? existing.statusText
-          : patientStatusLabels[status],
+        status: existing ? existing.status : "waiting",
+        statusText: existing ? existing.statusText : patientStatusLabels.waiting,
+        admissionStatus,
         labData
       };
       const endpoint = editingPatientMrn

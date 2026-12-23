@@ -11,6 +11,7 @@
     "symptoms": "Tăng huyết áp 10 năm, phù 2 chi dưới, mệt mỏi, tiểu đêm",
     "status": "critical",
     "statusText": "⚠️ Nguy cơ G4",
+    "admissionStatus": "in_exam",
     "egfrEst": "21.8 mL/phút",
     "labData": {
       "age": 62, "bp": 85, "sc": 3.2, "bu": 58.0, "bgr": 155.0, "hemo": 9.5, "pcv": 30, "sod": 135.0, "pot": 4.8, "wc": 9200, "rc": 3.4,
@@ -30,6 +31,7 @@
     "symptoms": "Đái tháo đường Type 2 trên 8 năm, mờ mắt, khát nước, sụt cân",
     "status": "waiting",
     "statusText": "⏳ Chờ Hội Chẩn",
+    "admissionStatus": "admitted_waiting",
     "egfrEst": "42.5 mL/phút",
     "labData": {
       "age": 48, "bp": 80, "sc": 1.8, "bu": 38.0, "bgr": 190.0, "hemo": 11.2, "pcv": 35, "sod": 138.0, "pot": 4.2, "wc": 7800, "rc": 4.1,
@@ -49,6 +51,7 @@
     "symptoms": "Khám sức khỏe định kỳ doanh nghiệp, thể trạng tốt, không tiền sử bệnh",
     "status": "analyzed",
     "statusText": "✓ Khỏe Mạnh (G1)",
+    "admissionStatus": "examined",
     "egfrEst": "105.0 mL/phút",
     "labData": {
       "age": 34, "bp": 70, "sc": 0.9, "bu": 24.0, "bgr": 95.0, "hemo": 15.2, "pcv": 46, "sod": 142.0, "pot": 4.1, "wc": 6500, "rc": 5.1,
@@ -68,6 +71,7 @@
     "symptoms": "Hội chứng Ure huyết cao, khó thở khi nằm, phù toàn thân, vô niệu",
     "status": "critical",
     "statusText": "🚨 Suy Thận G5",
+    "admissionStatus": "in_exam",
     "egfrEst": "9.2 mL/phút",
     "labData": {
       "age": 73, "bp": 90, "sc": 6.8, "bu": 112.0, "bgr": 145.0, "hemo": 7.6, "pcv": 24, "sod": 130.0, "pot": 5.6, "wc": 11500, "rc": 2.8,
@@ -87,6 +91,7 @@
     "symptoms": "Tăng huyết áp vô căn độ 2, đau đầu vùng chẩm, chán ăn nhẹ",
     "status": "waiting",
     "statusText": "⏳ Chờ Hội Chẩn",
+    "admissionStatus": "follow_up",
     "egfrEst": "64.2 mL/phút",
     "labData": {
       "age": 56, "bp": 85, "sc": 1.4, "bu": 36.0, "bgr": 118.0, "hemo": 13.0, "pcv": 39, "sod": 139.0, "pot": 4.4, "wc": 7200, "rc": 4.4,

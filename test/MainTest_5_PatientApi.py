@@ -43,6 +43,10 @@ class PatientApiTest(unittest.TestCase):
         created = self.client.post("/api/patients", json=self.patient_payload())
         self.assertEqual(created.status_code, 201)
         self.assertEqual(created.get_json()["data"]["mrn"], "BN-TEST-0001")
+        self.assertEqual(
+            created.get_json()["data"]["admissionStatus"],
+            "admitted_waiting",
+        )
 
         updated = self.client.put(
             "/api/patients/BN-TEST-0001",
@@ -50,11 +54,13 @@ class PatientApiTest(unittest.TestCase):
                 **self.patient_payload(),
                 "name": "Nguyễn Thị Bình",
                 "labData": {"age": 45, "sc": 2.5},
+                "admissionStatus": "discharged",
             },
         )
         self.assertEqual(updated.status_code, 200)
         self.assertEqual(updated.get_json()["data"]["name"], "Nguyễn Thị Bình")
         self.assertEqual(updated.get_json()["data"]["labData"]["sc"], 2.5)
+        self.assertEqual(updated.get_json()["data"]["admissionStatus"], "discharged")
 
         listed = self.client.get("/api/patients")
         records = listed.get_json()["records"]
@@ -85,11 +91,47 @@ class PatientApiTest(unittest.TestCase):
         )
         self.assertEqual(fractional_age.status_code, 400)
 
+    def test_accepts_and_persists_admission_statuses(self):
+        statuses = [
+            "admitted_waiting",
+            "in_exam",
+            "examined",
+            "follow_up",
+            "discharged",
+        ]
+        for index, status in enumerate(statuses):
+            payload = {
+                **self.patient_payload(),
+                "mrn": f"BN-STATUS-{index}",
+                "admissionStatus": status,
+            }
+            created = self.client.post("/api/patients", json=payload)
+            self.assertEqual(created.status_code, 201)
+            self.assertEqual(created.get_json()["data"]["admissionStatus"], status)
+
+        invalid = self.client.post(
+            "/api/patients",
+            json={
+                **self.patient_payload(),
+                "mrn": "BN-STATUS-INVALID",
+                "admissionStatus": "unknown",
+            },
+        )
+        self.assertEqual(invalid.status_code, 400)
+
     def test_dashboard_renders_patient_controls(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'id="btnAddPatient"', response.data)
         self.assertIn(b'id="patientEditorDialog"', response.data)
+        for label in (
+            "Đã nhập viện, chờ khám",
+            "Đang khám",
+            "Đã khám",
+            "Tái khám",
+            "Đã xuất viện",
+        ):
+            self.assertIn(label.encode("utf-8"), response.data)
 
     def test_patient_list_starts_with_seed_records(self):
         response = self.client.get("/api/patients")

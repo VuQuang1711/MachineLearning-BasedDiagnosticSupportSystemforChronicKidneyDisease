@@ -86,6 +86,16 @@ def normalize_patient(data):
     if status not in {"waiting", "critical", "analyzed"}:
         raise ValueError("Trạng thái bệnh nhân không hợp lệ.")
 
+    admission_status = str(data.get("admissionStatus", "admitted_waiting")).strip().lower()
+    if admission_status not in {
+        "admitted_waiting",
+        "in_exam",
+        "examined",
+        "follow_up",
+        "discharged",
+    }:
+        raise ValueError("Tình trạng tiếp nhận bệnh nhân không hợp lệ.")
+
     lab_data = data.get("labData", {})
     if not isinstance(lab_data, dict):
         raise ValueError("Dữ liệu xét nghiệm phải là JSON object.")
@@ -108,6 +118,7 @@ def normalize_patient(data):
         "symptoms": str(data.get("symptoms", "")).strip(),
         "status": status,
         "statusText": str(data.get("statusText") or status_labels[status]).strip(),
+        "admissionStatus": admission_status,
         "egfrEst": str(data.get("egfrEst", "Chưa xét nghiệm")).strip(),
         "labData": lab_data,
     }
@@ -160,9 +171,12 @@ def get_patients():
         rows = connection.execute(
             "SELECT data FROM patients ORDER BY rowid"
         ).fetchall()
+    records = [json.loads(row["data"]) for row in rows]
+    for record in records:
+        record.setdefault("admissionStatus", "admitted_waiting")
     return jsonify({
         "status": "success",
-        "records": [json.loads(row["data"]) for row in rows],
+        "records": records,
     })
 
 
