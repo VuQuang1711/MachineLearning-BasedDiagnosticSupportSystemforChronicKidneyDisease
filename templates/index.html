@@ -27,6 +27,7 @@
           <h2>HUIT HOSPITAL</h2>
           <span>Bệnh Viện Công Thương TP.HCM</span>
         </div>
+        <button type="button" class="sidebar-collapse-btn" id="sidebarCollapseInnerBtn" title="Thu gọn / Mở rộng thanh công cụ">«</button>
       </div>
 
       <!-- User Profile Badge: Bác sĩ Vũ Thế Quang -->
@@ -41,115 +42,69 @@
         </div>
       </div>
 
-      <!-- Navigation Menu Nghiệp Vụ Bệnh Viện -->
+      <!-- Navigation Menu Nghiệp Vụ Bệnh Viện (Tối giản, Gom nhóm) -->
       <nav class="sidebar-nav">
-        <div class="nav-section-title">QUẢN LÝ BỆNH VIỆN</div>
+        <div class="nav-section-title">KHÁM & CHẨN ĐOÁN</div>
         <ul class="nav-list">
           <li class="nav-item active">
-            <a href="#overview">
-              <span class="nav-icon">📊</span>
-              <span class="nav-text">Tổng Quan & Dashboard</span>
+            <a href="#overview" data-view="diagnosis" title="Hồ sơ khám & nhập 24 chỉ số">
+              <span class="nav-icon">🩺</span>
+              <span class="nav-text">Hồ Sơ & Khám Bệnh</span>
             </a>
           </li>
           <li class="nav-item">
-            <a href="#patient-queue-section">
+            <a href="#xai-section" data-view="result" title="Xem kết quả chẩn đoán AI" id="navResultLink">
+              <span class="nav-icon">📋</span>
+              <span class="nav-text">Kết Quả Chẩn Đoán</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#patient-queue-section" data-view="patients" title="Danh sách bệnh nhân">
               <span class="nav-icon">👥</span>
               <span class="nav-text">Danh Sách Bệnh Nhân</span>
-              <span class="nav-badge-count">5 ca</span>
+              <span class="nav-badge-count" id="patientCountBadge">5</span>
             </a>
           </li>
           <li class="nav-item">
-            <a href="#diagnosis-section">
-              <span class="nav-icon">🩺</span>
-              <span class="nav-text">Khám & AI Chẩn Đoán</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#benchmark-comparison-section">
+            <a href="#benchmark-comparison-section" data-view="benchmark" title="Đối chiếu 24 chỉ số chuẩn">
               <span class="nav-icon">⚖️</span>
-              <span class="nav-text">Đối Chiếu 24 Chỉ Số Chuẩn</span>
+              <span class="nav-text">Đối Chiếu 24 Chỉ Số</span>
             </a>
           </li>
           <li class="nav-item">
-            <a href="#full-dataset-section">
+            <a href="#why-result-section" data-view="xai" title="Giải trình AI (XAI)">
+              <span class="nav-icon">🧠</span>
+              <span class="nav-text">Giải Trình AI (XAI)</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">DỮ LIỆU & MÔ HÌNH</div>
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a href="#full-dataset-section" data-view="dataset" title="Kho dữ liệu 400 bệnh án">
               <span class="nav-icon">📂</span>
-              <span class="nav-text">Kho Dữ Liệu 400 Bệnh Án</span>
+              <span class="nav-text">Kho 400 Bệnh Án</span>
             </a>
           </li>
           <li class="nav-item">
-            <a href="#why-result-section">
-              <span class="nav-icon">🧠</span>
-              <span class="nav-text">Tại Sao Có Kết Quả Này?</span>
-            </a>
-          </li>
-        </ul>
-
-        <div class="nav-section-title">TRỰC QUAN HÓA & BIỂU ĐỒ</div>
-        <ul class="nav-list">
-          <li class="nav-item">
-            <a href="#radar-analytics-anchor">
-              <span class="nav-icon">🎯</span>
-              <span class="nav-text">Biểu Đồ Radar Sinh Hóa</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#analytics-hub">
-              <span class="nav-icon">📉</span>
-              <span class="nav-text">So Sánh 6 Mô Hình ML</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#analytics-hub">
-              <span class="nav-icon">🔬</span>
-              <span class="nav-text">Thư Viện ROC & PCA</span>
-            </a>
-          </li>
-        </ul>
-
-        <div class="nav-section-title">CẬN LÂM SÀNG & ĐIỀU TRỊ</div>
-        <ul class="nav-list">
-          <li class="nav-item">
-            <a href="#blood-tests">
-              <span class="nav-icon">🧪</span>
-              <span class="nav-text">Sinh Hóa Máu (11 chỉ số)</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#urine-tests">
-              <span class="nav-icon">🧫</span>
-              <span class="nav-text">Phân Tích Nước Tiểu (7 chỉ số)</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#medical-history">
-              <span class="nav-icon">📋</span>
-              <span class="nav-text">Tiền Sử & Triệu Chứng</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#prescription-section">
-              <span class="nav-icon">💊</span>
-              <span class="nav-text">Đơn Thuốc & Phác Đồ</span>
-            </a>
-          </li>
-        </ul>
-
-        <div class="nav-section-title">MÁY HỌC & BÁO CÁO</div>
-        <ul class="nav-list">
-          <li class="nav-item">
-            <a href="#xai-section">
-              <span class="nav-icon">🧠</span>
-              <span class="nav-text">AI Giải Trình (Clinical XAI)</span>
-            </a>
-          </li>
-          <li class="nav-item">
-            <a href="#metrics-report">
+            <a href="#analytics-hub" data-view="analytics" title="Biểu đồ & So sánh 6 mô hình ML">
               <span class="nav-icon">📈</span>
-              <span class="nav-text">Bảng Điểm 6 Thuật Toán</span>
+              <span class="nav-text">Biểu Đồ & 6 Mô Hình</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">TIỆN ÍCH</div>
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a href="#all" data-view="all" title="Hiển thị toàn bộ các mục trên 1 trang">
+              <span class="nav-icon">🗂️</span>
+              <span class="nav-text">Hiện Tất Cả Mục</span>
             </a>
           </li>
           <li class="nav-item">
-            <a href="javascript:void(0)" id="sidebarBtnPrint">
+            <a href="javascript:void(0)" id="sidebarBtnPrint" title="In hồ sơ & bệnh án">
               <span class="nav-icon">🖨️</span>
               <span class="nav-text">In Hồ Sơ & Bệnh Án</span>
             </a>
@@ -186,10 +141,15 @@
         </div>
 
         <div class="topbar-search-strip">
-          <div class="search-input-box">
-            <span class="search-icon">🔍</span>
-            <input type="text" placeholder="Tìm nhanh bệnh nhân (Mã BN, Họ tên, BHYT, Chỉ số SC, Hemo)..." id="globalSearch">
-            <span class="shortcut-key">Ctrl K</span>
+          <div class="topbar-left-group">
+            <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" title="Thu gọn / Mở rộng thanh taskbar (Ctrl+B)">
+              <span>☰</span>
+            </button>
+            <div class="search-input-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" placeholder="Tìm nhanh bệnh nhân (Mã BN, Họ tên, BHYT)..." id="globalSearch">
+              <span class="shortcut-key">Ctrl K</span>
+            </div>
           </div>
 
           <div class="topbar-user-actions">
@@ -296,6 +256,7 @@
                 <input type="text" id="patientFilterInput" placeholder="Tìm theo tên BN / Mã hồ sơ...">
               </div>
               <button type="button" class="btn-refresh-patients" id="btnRefreshPatients" title="Tải lại danh sách">🔄 Làm Mới</button>
+              <button type="button" class="btn-add-patient" id="btnAddPatient">＋ Thêm Bệnh Nhân</button>
             </div>
           </div>
 
@@ -315,11 +276,70 @@
                 </tr>
               </thead>
               <tbody id="patientQueueTableBody">
-                <!-- Sẽ được render tự động qua JavaScript từ danh sách bệnh nhân mẫu -->
+                <!-- Được nạp từ API quản lý bệnh nhân -->
               </tbody>
             </table>
           </div>
         </div>
+
+        <dialog class="patient-editor-dialog" id="patientEditorDialog" aria-labelledby="patientEditorTitle">
+          <form id="patientEditorForm">
+            <div class="patient-editor-header">
+              <h3 id="patientEditorTitle">Thêm bệnh nhân</h3>
+              <button type="button" class="modal-close-btn" id="btnClosePatientEditor" aria-label="Đóng">&times;</button>
+            </div>
+            <div class="patient-editor-grid">
+              <label>Mã hồ sơ (MRN)
+                <input type="text" id="patientEditorMrn" required maxlength="50">
+              </label>
+              <label>Họ và tên
+                <input type="text" id="patientEditorName" required maxlength="150">
+              </label>
+              <label>Tuổi
+                <input type="number" id="patientEditorAge" min="1" max="120" step="1" required>
+              </label>
+              <label>Giới tính
+                <select id="patientEditorGender" required>
+                  <option value="male">Nam</option>
+                  <option value="female">Nữ</option>
+                </select>
+              </label>
+              <label>Số thẻ BHYT
+                <input type="text" id="patientEditorBhyt" maxlength="100">
+              </label>
+              <label>Phòng / giường
+                <input type="text" id="patientEditorBed" maxlength="150">
+              </label>
+              <label>Liên hệ
+                <input type="text" id="patientEditorContact" maxlength="200">
+              </label>
+              <label>Bác sĩ phụ trách
+                <input type="text" id="patientEditorDoctor" maxlength="150">
+              </label>
+              <label>eGFR
+                <input type="text" id="patientEditorEgfr" maxlength="100">
+              </label>
+              <label>Trạng thái
+                <select id="patientEditorStatus">
+                  <option value="waiting">Chờ hội chẩn</option>
+                  <option value="critical">Nguy cơ cao</option>
+                  <option value="analyzed">Đã phân tích</option>
+                </select>
+              </label>
+              <label class="patient-editor-full">Triệu chứng ban đầu
+                <textarea id="patientEditorSymptoms" rows="3" maxlength="500"></textarea>
+              </label>
+            </div>
+            <details class="patient-editor-clinical">
+              <summary>Thông tin lâm sàng (24 chỉ số)</summary>
+              <div class="patient-editor-clinical-grid" id="patientEditorLabFields"></div>
+            </details>
+            <div class="patient-editor-actions">
+              <button type="button" class="btn-refresh-patients" id="btnCancelPatientEditor">Hủy</button>
+              <button type="submit" class="btn-add-patient">Lưu Bệnh Nhân</button>
+            </div>
+          </form>
+        </dialog>
 
         <!-- ======================================================== -->
         <!-- MỤC 2: HỒ SƠ HÀNH CHÍNH & KHÁM LÂM SÀNG 24 CHỈ SỐ       -->
@@ -765,19 +785,21 @@
                 </div>
                 <div class="rx-body">
                   <p class="rx-note-intro">Phác đồ điều trị bảo tồn chức năng thận theo hướng dẫn KDIGO 2024 & Bộ Y Tế:</p>
-                  <table class="rx-meds-table">
-                    <thead>
-                      <tr>
-                        <th>Tên Thuốc & Biệt Dược</th>
-                        <th>Hàm Lượng</th>
-                        <th>Cách Dùng & Liều Lượng</th>
-                        <th>Mục Đích Điều Trị</th>
-                      </tr>
-                    </thead>
-                    <tbody id="rxMedsList">
-                      <!-- Rendered by JS based on diagnosis -->
-                    </tbody>
-                  </table>
+                  <div class="table-responsive rx-meds-table-wrap">
+                    <table class="rx-meds-table">
+                      <thead>
+                        <tr>
+                          <th>Tên Thuốc & Biệt Dược</th>
+                          <th>Hàm Lượng</th>
+                          <th>Cách Dùng & Liều Lượng</th>
+                          <th>Mục Đích Điều Trị</th>
+                        </tr>
+                      </thead>
+                      <tbody id="rxMedsList">
+                        <!-- Rendered by JS based on diagnosis -->
+                      </tbody>
+                    </table>
+                  </div>
 
                   <div class="rx-dietary-instructions">
                     <h5>🥗 Lời Dặn Bác Sĩ & Chế Độ Dinh Dưỡng:</h5>

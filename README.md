@@ -50,7 +50,7 @@ Bệnh thận mãn tính (*Chronic Kidney Disease* - CKD) là bệnh lý nguy hi
 
 Hệ thống được thiết kế theo chuẩn kỹ thuật công nghiệp & y tế:
 - **Kiến trúc phần mềm 3 tầng (3-Tier Architecture):** Tách biệt rạch ròi giữa Data Layer, Business/Model Logic Layer và Presentation Layer (Flask Web API).
-- **Hệ thống Quản lý Bệnh viện (HIS & CDSS):** Quản lý danh sách 5 bệnh nhân tiếp nhận mẫu, hồ sơ hành chính EMR, phân tích 24 chỉ số cận lâm sàng và in ấn bệnh án điện tử chuẩn y tế.
+- **Hệ thống Quản lý Bệnh viện (HIS & CDSS):** Quản lý danh sách bệnh nhân (thêm, sửa, xóa; lưu bằng SQLite và khởi tạo 5 hồ sơ mẫu), hồ sơ hành chính EMR, phân tích 24 chỉ số cận lâm sàng và in ấn bệnh án điện tử chuẩn y tế.
 - **Trực quan hóa Dữ liệu Hiện đại (Data Visualization):**
   - **Đồng hồ đo nguy cơ CKD (Half-Gauge Chart):** Kim đo xác suất động với dải màu an toàn $\to$ cảnh báo.
   - **Biểu đồ Radar đa chiều sinh hóa (Biomarker Radar):** Đối chiếu 6 chỉ số sinh tồn của bệnh nhân với ngưỡng an toàn.

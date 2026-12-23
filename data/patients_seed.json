@@ -1,0 +1,97 @@
+[
+  {
+    "mrn": "BN-2026-0841",
+    "name": "Trần Văn Hùng",
+    "age": 62,
+    "gender": "male",
+    "bhyt": "GD 4 79 0123456789",
+    "bed": "Phòng 302 - Giường 05",
+    "contact": "Tân Phú, TP.HCM • 0918.xxx.789",
+    "doctor": "BS. Vũ Thế Quang",
+    "symptoms": "Tăng huyết áp 10 năm, phù 2 chi dưới, mệt mỏi, tiểu đêm",
+    "status": "critical",
+    "statusText": "⚠️ Nguy cơ G4",
+    "egfrEst": "21.8 mL/phút",
+    "labData": {
+      "age": 62, "bp": 85, "sc": 3.2, "bu": 58.0, "bgr": 155.0, "hemo": 9.5, "pcv": 30, "sod": 135.0, "pot": 4.8, "wc": 9200, "rc": 3.4,
+      "sg": "1.010", "al": "3.0", "su": "1.0", "rbc": "abnormal", "pc": "abnormal", "pcc": "notpresent", "ba": "notpresent",
+      "htn": "yes", "dm": "yes", "cad": "no", "appet": "poor", "pe": "yes", "ane": "yes"
+    }
+  },
+  {
+    "mrn": "BN-2026-0842",
+    "name": "Lê Thị Mai",
+    "age": 48,
+    "gender": "female",
+    "bhyt": "DN 4 79 0987654321",
+    "bed": "Khám Ngoại Trú - P.102",
+    "contact": "Bình Tân, TP.HCM • 0903.xxx.112",
+    "doctor": "BS. Triệu Thị Thu Ngân",
+    "symptoms": "Đái tháo đường Type 2 trên 8 năm, mờ mắt, khát nước, sụt cân",
+    "status": "waiting",
+    "statusText": "⏳ Chờ Hội Chẩn",
+    "egfrEst": "42.5 mL/phút",
+    "labData": {
+      "age": 48, "bp": 80, "sc": 1.8, "bu": 38.0, "bgr": 190.0, "hemo": 11.2, "pcv": 35, "sod": 138.0, "pot": 4.2, "wc": 7800, "rc": 4.1,
+      "sg": "1.015", "al": "2.0", "su": "2.0", "rbc": "normal", "pc": "normal", "pcc": "notpresent", "ba": "notpresent",
+      "htn": "yes", "dm": "yes", "cad": "no", "appet": "good", "pe": "no", "ane": "no"
+    }
+  },
+  {
+    "mrn": "BN-2026-0843",
+    "name": "Nguyễn Hoàng Nam",
+    "age": 34,
+    "gender": "male",
+    "bhyt": "CN 4 79 0555666777",
+    "bed": "Khám Sức Khỏe - P.205",
+    "contact": "Tân Bình, TP.HCM • 0972.xxx.445",
+    "doctor": "BS. Nguyễn Đình Bảo Tấn",
+    "symptoms": "Khám sức khỏe định kỳ doanh nghiệp, thể trạng tốt, không tiền sử bệnh",
+    "status": "analyzed",
+    "statusText": "✓ Khỏe Mạnh (G1)",
+    "egfrEst": "105.0 mL/phút",
+    "labData": {
+      "age": 34, "bp": 70, "sc": 0.9, "bu": 24.0, "bgr": 95.0, "hemo": 15.2, "pcv": 46, "sod": 142.0, "pot": 4.1, "wc": 6500, "rc": 5.1,
+      "sg": "1.020", "al": "0.0", "su": "0.0", "rbc": "normal", "pc": "normal", "pcc": "notpresent", "ba": "notpresent",
+      "htn": "no", "dm": "no", "cad": "no", "appet": "good", "pe": "no", "ane": "no"
+    }
+  },
+  {
+    "mrn": "BN-2026-0844",
+    "name": "Phạm Thị Cúc",
+    "age": 73,
+    "gender": "female",
+    "bhyt": "HT 4 79 0111222333",
+    "bed": "Cấp Cứu Lọc Máu - G.01",
+    "contact": "Quận 12, TP.HCM • 0938.xxx.998",
+    "doctor": "BS. Nguyễn Thanh Nhàn",
+    "symptoms": "Hội chứng Ure huyết cao, khó thở khi nằm, phù toàn thân, vô niệu",
+    "status": "critical",
+    "statusText": "🚨 Suy Thận G5",
+    "egfrEst": "9.2 mL/phút",
+    "labData": {
+      "age": 73, "bp": 90, "sc": 6.8, "bu": 112.0, "bgr": 145.0, "hemo": 7.6, "pcv": 24, "sod": 130.0, "pot": 5.6, "wc": 11500, "rc": 2.8,
+      "sg": "1.005", "al": "4.0", "su": "1.0", "rbc": "abnormal", "pc": "abnormal", "pcc": "present", "ba": "notpresent",
+      "htn": "yes", "dm": "yes", "cad": "yes", "appet": "poor", "pe": "yes", "ane": "yes"
+    }
+  },
+  {
+    "mrn": "BN-2026-0845",
+    "name": "Vũ Đình Trọng",
+    "age": 56,
+    "gender": "male",
+    "bhyt": "DN 4 79 0333444555",
+    "bed": "Phòng 305 - Giường 08",
+    "contact": "Gò Vấp, TP.HCM • 0988.xxx.321",
+    "doctor": "BS. Võ Tấn Đạt",
+    "symptoms": "Tăng huyết áp vô căn độ 2, đau đầu vùng chẩm, chán ăn nhẹ",
+    "status": "waiting",
+    "statusText": "⏳ Chờ Hội Chẩn",
+    "egfrEst": "64.2 mL/phút",
+    "labData": {
+      "age": 56, "bp": 85, "sc": 1.4, "bu": 36.0, "bgr": 118.0, "hemo": 13.0, "pcv": 39, "sod": 139.0, "pot": 4.4, "wc": 7200, "rc": 4.4,
+      "sg": "1.015", "al": "1.0", "su": "0.0", "rbc": "normal", "pc": "normal", "pcc": "notpresent", "ba": "notpresent",
+      "htn": "yes", "dm": "no", "cad": "no", "appet": "poor", "pe": "no", "ane": "no"
+    }
+  }
+]

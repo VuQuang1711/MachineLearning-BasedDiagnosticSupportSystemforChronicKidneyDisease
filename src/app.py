@@ -3,11 +3,15 @@ src/app.py
 Máy chủ Flask RESTful Web Server phục vụ API chẩn đoán bệnh thận.
 """
 
+import json
+import sqlite3
 import sys
-sys.dont_write_bytecode = True
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from flask import Flask, jsonify, render_template, request
+
+sys.dont_write_bytecode = True
 
 # Đảm bảo thư mục gốc dự án luôn nằm trong PYTHONPATH
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -29,11 +33,115 @@ app = Flask(
     static_folder=str(ROOT_DIR / "static"),
 )
 app.config["TEMPLATES_AUTO_RELOAD"] = True
+app.config["PATIENT_DB_PATH"] = str(ROOT_DIR / "data" / "patients.db")
 
 predictor = CKDPredictor()
 
 # Bộ đệm dữ liệu 400 ca bệnh án gốc
 _dataset_cache = None
+
+
+@contextmanager
+def patient_db_connection():
+    """Open a short-lived connection to the patient registry database."""
+    db_path = Path(app.config["PATIENT_DB_PATH"])
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(db_path)
+    connection.row_factory = sqlite3.Row
+    try:
+        yield connection
+    finally:
+        connection.close()
+
+
+def normalize_patient(data):
+    """Validate and normalize a patient record received from the API."""
+    if not isinstance(data, dict):
+        raise ValueError("Thông tin bệnh nhân phải là JSON object.")
+
+    mrn = str(data.get("mrn", "")).strip()
+    name = str(data.get("name", "")).strip()
+    if not mrn or not name:
+        raise ValueError("Mã hồ sơ và họ tên bệnh nhân là bắt buộc.")
+    if len(mrn) > 50 or "/" in mrn or "\\" in mrn:
+        raise ValueError("Mã hồ sơ tối đa 50 ký tự và không được chứa dấu gạch chéo.")
+
+    age_value = data.get("age")
+    if isinstance(age_value, bool) or (
+        isinstance(age_value, float) and not age_value.is_integer()
+    ):
+        raise ValueError("Tuổi bệnh nhân phải là số nguyên từ 1 đến 120.")
+    try:
+        age = int(age_value)
+    except (TypeError, ValueError):
+        raise ValueError("Tuổi bệnh nhân phải là số nguyên từ 1 đến 120.") from None
+    if not 1 <= age <= 120:
+        raise ValueError("Tuổi bệnh nhân phải nằm trong khoảng 1 đến 120.")
+
+    gender = str(data.get("gender", "")).strip().lower()
+    if gender not in {"male", "female"}:
+        raise ValueError("Giới tính không hợp lệ.")
+
+    status = str(data.get("status", "waiting")).strip().lower()
+    if status not in {"waiting", "critical", "analyzed"}:
+        raise ValueError("Trạng thái bệnh nhân không hợp lệ.")
+
+    lab_data = data.get("labData", {})
+    if not isinstance(lab_data, dict):
+        raise ValueError("Dữ liệu xét nghiệm phải là JSON object.")
+
+    status_labels = {
+        "waiting": "⏳ Chờ Hội Chẩn",
+        "critical": "⚠️ Nguy cơ cao",
+        "analyzed": "✓ Đã phân tích",
+    }
+
+    return {
+        "mrn": mrn,
+        "name": name,
+        "age": age,
+        "gender": gender,
+        "bhyt": str(data.get("bhyt", "")).strip(),
+        "bed": str(data.get("bed", "")).strip(),
+        "contact": str(data.get("contact", "")).strip(),
+        "doctor": str(data.get("doctor", "")).strip(),
+        "symptoms": str(data.get("symptoms", "")).strip(),
+        "status": status,
+        "statusText": str(data.get("statusText") or status_labels[status]).strip(),
+        "egfrEst": str(data.get("egfrEst", "Chưa xét nghiệm")).strip(),
+        "labData": lab_data,
+    }
+
+
+def initialize_patient_store():
+    """Create the patient store and import its initial sample records once."""
+    with patient_db_connection() as connection:
+        with connection:
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS patients ("
+                "mrn TEXT PRIMARY KEY, data TEXT NOT NULL)"
+            )
+            connection.execute(
+                "CREATE TABLE IF NOT EXISTS patient_store_meta ("
+                "key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+            )
+            seeded = connection.execute(
+                "SELECT value FROM patient_store_meta WHERE key = 'seeded'"
+            ).fetchone()
+            if seeded is None:
+                seed_path = ROOT_DIR / "data" / "patients_seed.json"
+                seed_records = json.loads(seed_path.read_text(encoding="utf-8"))
+                patients = [normalize_patient(record) for record in seed_records]
+                connection.executemany(
+                    "INSERT INTO patients (mrn, data) VALUES (?, ?)",
+                    [(patient["mrn"], json.dumps(patient, ensure_ascii=False)) for patient in patients],
+                )
+                connection.execute(
+                    "INSERT INTO patient_store_meta (key, value) VALUES ('seeded', 'true')"
+                )
+
+
+initialize_patient_store()
 
 
 def get_cached_dataset():
@@ -42,6 +150,91 @@ def get_cached_dataset():
         loader = CKDDataLoader()
         _dataset_cache = loader.get_raw_dataset_for_table()
     return _dataset_cache
+
+
+@app.route("/api/patients", methods=["GET"])
+def get_patients():
+    """Return the persisted patient intake list."""
+    initialize_patient_store()
+    with patient_db_connection() as connection:
+        rows = connection.execute(
+            "SELECT data FROM patients ORDER BY rowid"
+        ).fetchall()
+    return jsonify({
+        "status": "success",
+        "records": [json.loads(row["data"]) for row in rows],
+    })
+
+
+@app.route("/api/patients", methods=["POST"])
+def create_patient():
+    """Add a patient to the intake list."""
+    try:
+        patient = normalize_patient(request.get_json(silent=True))
+    except ValueError as error:
+        return jsonify({"status": "error", "message": str(error)}), 400
+
+    initialize_patient_store()
+    try:
+        with patient_db_connection() as connection:
+            with connection:
+                connection.execute(
+                    "INSERT INTO patients (mrn, data) VALUES (?, ?)",
+                    (patient["mrn"], json.dumps(patient, ensure_ascii=False)),
+                )
+    except sqlite3.IntegrityError:
+        return jsonify({
+            "status": "error",
+            "message": "Mã hồ sơ bệnh nhân đã tồn tại.",
+        }), 409
+
+    return jsonify({"status": "success", "data": patient}), 201
+
+
+@app.route("/api/patients/<mrn>", methods=["PUT"])
+def update_patient(mrn):
+    """Update an existing patient while preserving the record key."""
+    data = request.get_json(silent=True)
+    if isinstance(data, dict) and data.get("mrn", mrn) != mrn:
+        return jsonify({
+            "status": "error",
+            "message": "Không thể thay đổi mã hồ sơ khi cập nhật.",
+        }), 400
+    if isinstance(data, dict):
+        data = {**data, "mrn": mrn}
+    try:
+        patient = normalize_patient(data)
+    except ValueError as error:
+        return jsonify({"status": "error", "message": str(error)}), 400
+
+    initialize_patient_store()
+    with patient_db_connection() as connection:
+        with connection:
+            cursor = connection.execute(
+                "UPDATE patients SET data = ? WHERE mrn = ?",
+                (json.dumps(patient, ensure_ascii=False), mrn),
+            )
+    if cursor.rowcount == 0:
+        return jsonify({
+            "status": "error",
+            "message": "Không tìm thấy bệnh nhân cần cập nhật.",
+        }), 404
+    return jsonify({"status": "success", "data": patient})
+
+
+@app.route("/api/patients/<mrn>", methods=["DELETE"])
+def delete_patient(mrn):
+    """Remove a patient from the intake list."""
+    initialize_patient_store()
+    with patient_db_connection() as connection:
+        with connection:
+            cursor = connection.execute("DELETE FROM patients WHERE mrn = ?", (mrn,))
+    if cursor.rowcount == 0:
+        return jsonify({
+            "status": "error",
+            "message": "Không tìm thấy bệnh nhân cần xóa.",
+        }), 404
+    return jsonify({"status": "success"})
 
 
 # Khởi tạo mô hình khi server bật

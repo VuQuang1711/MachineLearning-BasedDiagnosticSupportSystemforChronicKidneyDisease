@@ -8,103 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==========================================
   // 1. DANH SÁCH BỆNH NHÂN TIẾP NHẬN TRONG NGÀY
   // ==========================================
-  const PATIENT_DATABASE = [
-    {
-      mrn: "BN-2026-0841",
-      name: "Trần Văn Hùng",
-      age: 62,
-      gender: "male",
-      bhyt: "GD 4 79 0123456789",
-      bed: "Phòng 302 - Giường 05",
-      contact: "Tân Phú, TP.HCM • 0918.xxx.789",
-      doctor: "BS. Vũ Thế Quang",
-      symptoms: "Tăng huyết áp 10 năm, phù 2 chi dưới, mệt mỏi, tiểu đêm",
-      status: "critical",
-      statusText: "⚠️ Nguy cơ G4",
-      egfrEst: "21.8 mL/phút",
-      labData: {
-        age: 62, bp: 85, sc: 3.2, bu: 58.0, bgr: 155.0, hemo: 9.5, pcv: 30, sod: 135.0, pot: 4.8, wc: 9200, rc: 3.4,
-        sg: "1.010", al: "3.0", su: "1.0", rbc: "abnormal", pc: "abnormal", pcc: "notpresent", ba: "notpresent",
-        htn: "yes", dm: "yes", cad: "no", appet: "poor", pe: "yes", ane: "yes"
-      }
-    },
-    {
-      mrn: "BN-2026-0842",
-      name: "Lê Thị Mai",
-      age: 48,
-      gender: "female",
-      bhyt: "DN 4 79 0987654321",
-      bed: "Khám Ngoại Trú - P.102",
-      contact: "Bình Tân, TP.HCM • 0903.xxx.112",
-      doctor: "BS. Triệu Thị Thu Ngân",
-      symptoms: "Đái tháo đường Type 2 trên 8 năm, mờ mắt, khát nước, sụt cân",
-      status: "waiting",
-      statusText: "⏳ Chờ Hội Chẩn",
-      egfrEst: "42.5 mL/phút",
-      labData: {
-        age: 48, bp: 80, sc: 1.8, bu: 38.0, bgr: 190.0, hemo: 11.2, pcv: 35, sod: 138.0, pot: 4.2, wc: 7800, rc: 4.1,
-        sg: "1.015", al: "2.0", su: "2.0", rbc: "normal", pc: "normal", pcc: "notpresent", ba: "notpresent",
-        htn: "yes", dm: "yes", cad: "no", appet: "good", pe: "no", ane: "no"
-      }
-    },
-    {
-      mrn: "BN-2026-0843",
-      name: "Nguyễn Hoàng Nam",
-      age: 34,
-      gender: "male",
-      bhyt: "CN 4 79 0555666777",
-      bed: "Khám Sức Khỏe - P.205",
-      contact: "Tân Bình, TP.HCM • 0972.xxx.445",
-      doctor: "BS. Nguyễn Đình Bảo Tấn",
-      symptoms: "Khám sức khỏe định kỳ doanh nghiệp, thể trạng tốt, không tiền sử bệnh",
-      status: "analyzed",
-      statusText: "✓ Khỏe Mạnh (G1)",
-      egfrEst: "105.0 mL/phút",
-      labData: {
-        age: 34, bp: 70, sc: 0.9, bu: 24.0, bgr: 95.0, hemo: 15.2, pcv: 46, sod: 142.0, pot: 4.1, wc: 6500, rc: 5.1,
-        sg: "1.020", al: "0.0", su: "0.0", rbc: "normal", pc: "normal", pcc: "notpresent", ba: "notpresent",
-        htn: "no", dm: "no", cad: "no", appet: "good", pe: "no", ane: "no"
-      }
-    },
-    {
-      mrn: "BN-2026-0844",
-      name: "Phạm Thị Cúc",
-      age: 73,
-      gender: "female",
-      bhyt: "HT 4 79 0111222333",
-      bed: "Cấp Cứu Lọc Máu - G.01",
-      contact: "Quận 12, TP.HCM • 0938.xxx.998",
-      doctor: "BS. Nguyễn Thanh Nhàn",
-      symptoms: "Hội chứng Ure huyết cao, khó thở khi nằm, phù toàn thân, vô niệu",
-      status: "critical",
-      statusText: "🚨 Suy Thận G5",
-      egfrEst: "9.2 mL/phút",
-      labData: {
-        age: 73, bp: 90, sc: 6.8, bu: 112.0, bgr: 145.0, hemo: 7.6, pcv: 24, sod: 130.0, pot: 5.6, wc: 11500, rc: 2.8,
-        sg: "1.005", al: "4.0", su: "1.0", rbc: "abnormal", pc: "abnormal", pcc: "present", ba: "notpresent",
-        htn: "yes", dm: "yes", cad: "yes", appet: "poor", pe: "yes", ane: "yes"
-      }
-    },
-    {
-      mrn: "BN-2026-0845",
-      name: "Vũ Đình Trọng",
-      age: 56,
-      gender: "male",
-      bhyt: "DN 4 79 0333444555",
-      bed: "Phòng 305 - Giường 08",
-      contact: "Gò Vấp, TP.HCM • 0988.xxx.321",
-      doctor: "BS. Võ Tấn Đạt",
-      symptoms: "Tăng huyết áp vô căn độ 2, đau đầu vùng chẩm, chán ăn nhẹ",
-      status: "waiting",
-      statusText: "⏳ Chờ Hội Chẩn",
-      egfrEst: "64.2 mL/phút",
-      labData: {
-        age: 56, bp: 85, sc: 1.4, bu: 36.0, bgr: 118.0, hemo: 13.0, pcv: 39, sod: 139.0, pot: 4.4, wc: 7200, rc: 4.4,
-        sg: "1.015", al: "1.0", su: "0.0", rbc: "normal", pc: "normal", pcc: "notpresent", ba: "notpresent",
-        htn: "yes", dm: "no", cad: "no", appet: "poor", pe: "no", ane: "no"
-      }
-    }
-  ];
+  let PATIENT_DATABASE = [];
 
   // ==========================================
   // 2. DOM ELEMENTS
@@ -165,6 +69,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const patientFilterInput = document.getElementById("patientFilterInput");
   const patientQueueTableBody = document.getElementById("patientQueueTableBody");
   const btnRefreshPatients = document.getElementById("btnRefreshPatients");
+  const btnAddPatient = document.getElementById("btnAddPatient");
+  const patientCountBadge = document.getElementById("patientCountBadge");
+  const patientEditorDialog = document.getElementById("patientEditorDialog");
+  const patientEditorForm = document.getElementById("patientEditorForm");
+  const patientEditorTitle = document.getElementById("patientEditorTitle");
+  const btnClosePatientEditor = document.getElementById("btnClosePatientEditor");
+  const btnCancelPatientEditor = document.getElementById("btnCancelPatientEditor");
+  let editingPatientMrn = null;
 
   // Print buttons
   const sidebarBtnPrint = document.getElementById("sidebarBtnPrint");
@@ -757,23 +669,23 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!patientQueueTableBody) return;
     patientQueueTableBody.innerHTML = "";
 
-    const q = filterQuery.trim().toLowerCase();
+    const q = String(filterQuery).trim().toLowerCase();
     const filtered = PATIENT_DATABASE.filter(p => {
       if (!q) return true;
-      return p.name.toLowerCase().includes(q) ||
-        p.mrn.toLowerCase().includes(q) ||
-        p.bhyt.toLowerCase().includes(q) ||
-        p.symptoms.toLowerCase().includes(q);
+      return [p.name, p.mrn, p.bhyt, p.symptoms]
+        .some(value => String(value || "").toLowerCase().includes(q));
     });
 
     if (filtered.length === 0) {
-      patientQueueTableBody.innerHTML = `
-        <tr>
-          <td colspan="9" style="text-align: center; padding: 20px; color: #64748b;">
-            Không tìm thấy bệnh nhân nào phù hợp với từ khóa "${filterQuery}".
-          </td>
-        </tr>
-      `;
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 9;
+      cell.style.cssText = "text-align:center;padding:20px;color:#64748b;";
+      cell.textContent = q
+        ? `Không tìm thấy bệnh nhân nào phù hợp với từ khóa "${filterQuery}".`
+        : "Danh sách chưa có bệnh nhân.";
+      row.appendChild(cell);
+      patientQueueTableBody.appendChild(row);
       return;
     }
 
@@ -785,33 +697,258 @@ document.addEventListener("DOMContentLoaded", () => {
       if (p.status === "analyzed") badgeClass = "badge-status-analyzed";
 
       const genderText = p.gender === "male" ? "Nam" : "Nữ";
+      const mrnCell = document.createElement("td");
+      const mrnBadge = document.createElement("span");
+      mrnBadge.className = "mrn-badge";
+      mrnBadge.textContent = p.mrn;
+      mrnCell.appendChild(mrnBadge);
 
-      tr.innerHTML = `
-        <td><span class="mrn-badge">${p.mrn}</span></td>
-        <td class="patient-cell-name">${p.name}</td>
-        <td>${p.age} tuổi (${genderText})</td>
-        <td><code>${p.bhyt}</code></td>
-        <td>${p.bed}</td>
-        <td style="max-width: 260px;" title="${p.symptoms}">${p.symptoms}</td>
-        <td><strong>${p.egfrEst}</strong></td>
-        <td><span class="badge-tag-status ${badgeClass}">${p.statusText}</span></td>
-        <td>
-          <button type="button" class="btn-select-patient" data-mrn="${p.mrn}">
-            🩺 Chọn Khám
-          </button>
-        </td>
-      `;
+      const nameCell = document.createElement("td");
+      nameCell.className = "patient-cell-name";
+      nameCell.textContent = p.name;
+
+      const ageCell = document.createElement("td");
+      ageCell.textContent = `${p.age} tuổi (${genderText})`;
+
+      const bhytCell = document.createElement("td");
+      const bhytCode = document.createElement("code");
+      bhytCode.textContent = p.bhyt;
+      bhytCell.appendChild(bhytCode);
+
+      const bedCell = document.createElement("td");
+      bedCell.textContent = p.bed;
+
+      const symptomsCell = document.createElement("td");
+      symptomsCell.style.maxWidth = "260px";
+      symptomsCell.title = p.symptoms;
+      symptomsCell.textContent = p.symptoms;
+
+      const egfrCell = document.createElement("td");
+      const egfrValue = document.createElement("strong");
+      egfrValue.textContent = p.egfrEst;
+      egfrCell.appendChild(egfrValue);
+
+      const statusCell = document.createElement("td");
+      const statusBadge = document.createElement("span");
+      statusBadge.className = `badge-tag-status ${badgeClass}`;
+      statusBadge.textContent = p.statusText;
+      statusCell.appendChild(statusBadge);
+
+      const actionsCell = document.createElement("td");
+      const actions = document.createElement("div");
+      actions.className = "patient-row-actions";
+      [
+        ["select", "btn-select-patient", "🩺 Chọn Khám"],
+        ["edit", "btn-edit-patient", "✏️ Sửa"],
+        ["delete", "btn-delete-patient", "🗑️ Xóa"]
+      ].forEach(([action, className, label]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = className;
+        button.dataset.action = action;
+        button.dataset.mrn = p.mrn;
+        button.textContent = label;
+        actions.appendChild(button);
+      });
+      actionsCell.appendChild(actions);
+
+      [
+        mrnCell, nameCell, ageCell, bhytCell, bedCell,
+        symptomsCell, egfrCell, statusCell, actionsCell
+      ].forEach(cell => tr.appendChild(cell));
 
       patientQueueTableBody.appendChild(tr);
     });
+  }
 
-    // Wire click events
-    patientQueueTableBody.querySelectorAll(".btn-select-patient").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const mrn = btn.getAttribute("data-mrn");
-        loadPatientData(mrn);
-      });
+  function updatePatientCount() {
+    const count = PATIENT_DATABASE.length;
+    if (patientCountBadge) patientCountBadge.textContent = String(count);
+    if (kpiStatusPill) kpiStatusPill.textContent = `✓ TIẾP NHẬN ${count} BN`;
+  }
+
+  async function loadPatients() {
+    if (patientQueueTableBody) {
+      patientQueueTableBody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:20px;color:#64748b;">Đang tải danh sách bệnh nhân...</td></tr>`;
+    }
+    try {
+      const response = await fetch("/api/patients");
+      const result = await response.json();
+      if (!response.ok || result.status !== "success") {
+        throw new Error(result.message || "Không thể tải danh sách bệnh nhân.");
+      }
+      PATIENT_DATABASE = result.records;
+      updatePatientCount();
+      renderPatientTable(patientFilterInput ? patientFilterInput.value : "");
+    } catch (error) {
+      if (patientQueueTableBody) {
+        patientQueueTableBody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:20px;color:#dc2626;"></td></tr>`;
+        patientQueueTableBody.querySelector("td").textContent = `Lỗi tải danh sách bệnh nhân: ${error.message}`;
+      }
+      console.error("Lỗi tải danh sách bệnh nhân:", error);
+    }
+  }
+
+  function openPatientEditor(patient = null) {
+    if (!patientEditorDialog || !patientEditorForm) return;
+    editingPatientMrn = patient ? patient.mrn : null;
+    patientEditorForm.reset();
+    patientEditorTitle.textContent = patient ? "Chỉnh sửa bệnh nhân" : "Thêm bệnh nhân";
+
+    const mrnInput = document.getElementById("patientEditorMrn");
+    mrnInput.disabled = Boolean(patient);
+    mrnInput.value = patient ? patient.mrn : "";
+    document.getElementById("patientEditorName").value = patient ? patient.name : "";
+    document.getElementById("patientEditorAge").value = patient ? patient.age : "";
+    document.getElementById("patientEditorGender").value = patient ? patient.gender : "male";
+    document.getElementById("patientEditorBhyt").value = patient ? patient.bhyt : "";
+    document.getElementById("patientEditorBed").value = patient ? patient.bed : "";
+    document.getElementById("patientEditorContact").value = patient ? patient.contact : "";
+    document.getElementById("patientEditorDoctor").value = patient ? patient.doctor : "";
+    document.getElementById("patientEditorEgfr").value = patient ? patient.egfrEst : "Chưa xét nghiệm";
+    document.getElementById("patientEditorStatus").value = patient ? patient.status : "waiting";
+    document.getElementById("patientEditorSymptoms").value = patient ? patient.symptoms : "";
+    renderPatientLabFields(patient);
+    patientEditorDialog.showModal();
+  }
+
+  const PATIENT_LAB_FIELDS = [
+    "age", "bp", "bgr", "bu", "sc", "sod", "pot", "hemo", "pcv", "wc", "rc",
+    "sg", "al", "su", "rbc", "pc", "pcc", "ba", "htn", "dm", "cad", "appet", "pe", "ane"
+  ];
+
+  function renderPatientLabFields(patient) {
+    const container = document.getElementById("patientEditorLabFields");
+    if (!container) return;
+    container.replaceChildren();
+
+    PATIENT_LAB_FIELDS.forEach(key => {
+      const sourceControl = document.getElementById(key);
+      const sourceLabel = document.querySelector(`label[for="${key}"]`);
+      if (!sourceControl || !sourceLabel) return;
+
+      const label = document.createElement("label");
+      label.textContent = sourceLabel.textContent.trim();
+      const control = sourceControl.cloneNode(true);
+      control.id = `patientEditorLab_${key}`;
+      control.removeAttribute("required");
+      if (control.tagName === "SELECT") {
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Chưa nhập";
+        control.insertBefore(placeholder, control.firstChild);
+      }
+      const value = patient && patient.labData
+        ? patient.labData[key]
+        : key === "age" ? document.getElementById("patientEditorAge").value : "";
+      control.value = value === null || value === undefined ? "" : value;
+      label.appendChild(control);
+      container.appendChild(label);
     });
+  }
+
+  const patientStatusLabels = {
+    waiting: "⏳ Chờ Hội Chẩn",
+    critical: "⚠️ Nguy cơ cao",
+    analyzed: "✓ Đã phân tích"
+  };
+
+  const patientEditorAge = document.getElementById("patientEditorAge");
+  if (patientEditorAge) {
+    patientEditorAge.addEventListener("input", () => {
+      const labAge = document.getElementById("patientEditorLab_age");
+      if (labAge) labAge.value = patientEditorAge.value;
+    });
+  }
+
+  if (patientQueueTableBody) {
+    patientQueueTableBody.addEventListener("click", async event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const mrn = button.dataset.mrn;
+      const patient = PATIENT_DATABASE.find(record => record.mrn === mrn);
+
+      if (button.dataset.action === "select") {
+        loadPatientData(mrn);
+      } else if (button.dataset.action === "edit" && patient) {
+        openPatientEditor(patient);
+      } else if (button.dataset.action === "delete" && patient) {
+        if (!window.confirm(`Bạn có chắc muốn xóa hồ sơ ${patient.name} (${patient.mrn})?`)) return;
+        try {
+          const response = await fetch(`/api/patients/${encodeURIComponent(mrn)}`, { method: "DELETE" });
+          const result = await response.json();
+          if (!response.ok || result.status !== "success") {
+            throw new Error(result.message || "Không thể xóa bệnh nhân.");
+          }
+          await loadPatients();
+        } catch (error) {
+          window.alert(error.message);
+        }
+      }
+    });
+  }
+
+  if (btnAddPatient) {
+    btnAddPatient.addEventListener("click", () => openPatientEditor());
+  }
+
+  if (patientEditorForm) {
+    patientEditorForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const existing = PATIENT_DATABASE.find(patient => patient.mrn === editingPatientMrn);
+      const status = document.getElementById("patientEditorStatus").value;
+      const labData = {};
+      PATIENT_LAB_FIELDS.forEach(key => {
+        const input = document.getElementById(`patientEditorLab_${key}`);
+        if (!input || input.value.trim() === "") return;
+        labData[key] = input.type === "number" ? Number(input.value) : input.value;
+      });
+      const age = Number(document.getElementById("patientEditorAge").value);
+      labData.age = age;
+      const patient = {
+        mrn: document.getElementById("patientEditorMrn").value.trim(),
+        name: document.getElementById("patientEditorName").value.trim(),
+        age,
+        gender: document.getElementById("patientEditorGender").value,
+        bhyt: document.getElementById("patientEditorBhyt").value.trim(),
+        bed: document.getElementById("patientEditorBed").value.trim(),
+        contact: document.getElementById("patientEditorContact").value.trim(),
+        doctor: document.getElementById("patientEditorDoctor").value.trim(),
+        egfrEst: document.getElementById("patientEditorEgfr").value.trim(),
+        symptoms: document.getElementById("patientEditorSymptoms").value.trim(),
+        status,
+        statusText: existing && existing.status === status
+          ? existing.statusText
+          : patientStatusLabels[status],
+        labData
+      };
+      const endpoint = editingPatientMrn
+        ? `/api/patients/${encodeURIComponent(editingPatientMrn)}`
+        : "/api/patients";
+
+      try {
+        const response = await fetch(endpoint, {
+          method: editingPatientMrn ? "PUT" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patient)
+        });
+        const result = await response.json();
+        if (!response.ok || result.status !== "success") {
+          throw new Error(result.message || "Không thể lưu thông tin bệnh nhân.");
+        }
+        patientEditorDialog.close();
+        await loadPatients();
+      } catch (error) {
+        window.alert(error.message);
+      }
+    });
+  }
+
+  if (btnClosePatientEditor) {
+    btnClosePatientEditor.addEventListener("click", () => patientEditorDialog.close());
+  }
+  if (btnCancelPatientEditor) {
+    btnCancelPatientEditor.addEventListener("click", () => patientEditorDialog.close());
   }
 
   // Nạp toàn bộ dữ liệu hồ sơ bệnh nhân
@@ -830,12 +967,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Điền 24 chỉ số lâm sàng
     const d = patient.labData;
-    for (const key in d) {
-      const el = document.getElementById(key);
-      if (el) {
-        el.value = d[key];
-      }
-    }
+    const labFields = [
+      "age", "bp", "bgr", "bu", "sc", "sod", "pot", "hemo", "pcv", "wc", "rc",
+      "sg", "al", "su", "rbc", "pc", "pcc", "ba", "htn", "dm", "cad", "appet", "pe", "ane"
+    ];
+    labFields.forEach(key => {
+      const input = document.getElementById(key);
+      if (input) input.value = Object.prototype.hasOwnProperty.call(d, key) ? d[key] : "";
+    });
 
     // Cuộn mượt đến vị trí khám
     const diagSec = document.getElementById("diagnosis-section");
@@ -843,12 +982,31 @@ document.addEventListener("DOMContentLoaded", () => {
       diagSec.scrollIntoView({ behavior: "smooth" });
     }
 
-    // Kích hoạt suy luận AI ngay lập tức
-    triggerDiagnosis();
+    const hasCoreLabData = ["sc", "hemo", "al"].every(key =>
+      d[key] !== undefined && d[key] !== null && String(d[key]).trim() !== ""
+    );
+    if (hasCoreLabData) {
+      triggerDiagnosis();
+    } else {
+      const xaiSection = document.getElementById("xai-section");
+      if (xaiSection) {
+        xaiSection.classList.add("result-hidden");
+        xaiSection.classList.remove("result-reveal");
+      }
+      if (emptyResultBox) emptyResultBox.classList.remove("hidden");
+      if (activeResultBox) activeResultBox.classList.add("hidden");
+      if (kpiProbVal) kpiProbVal.textContent = "--";
+      if (kpiEgfrVal) kpiEgfrVal.textContent = "--";
+      if (kpiRankVal) kpiRankVal.textContent = "Chờ Khám";
+      if (kpiStatusPill) {
+        kpiStatusPill.textContent = `✓ TIẾP NHẬN ${PATIENT_DATABASE.length} BN`;
+        kpiStatusPill.className = "status-badge-pill pill-neutral";
+      }
+    }
   }
 
-  // Khởi tạo bảng danh sách
-  renderPatientTable();
+  // Load the registry from the server-backed patient store.
+  loadPatients();
 
   // Tìm kiếm trong bảng
   if (patientFilterInput) {
@@ -858,9 +1016,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (btnRefreshPatients) {
-    btnRefreshPatients.addEventListener("click", () => {
+    btnRefreshPatients.addEventListener("click", async () => {
       if (patientFilterInput) patientFilterInput.value = "";
-      renderPatientTable();
+      await loadPatients();
     });
   }
 
@@ -1020,12 +1178,21 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    // 2. KHỐI KẾT QUẢ BÊN PHẢI
+    // 2. KHỐI KẾT QUẢ CHẨN ĐOÁN — tự động chuyển sang tab "Kết Quả Chẩn Đoán"
+    const xaiSectionEl = document.getElementById("xai-section");
+    if (xaiSectionEl) {
+      xaiSectionEl.classList.remove("result-hidden");
+      xaiSectionEl.classList.add("result-reveal");
+    }
     if (emptyResultBox) emptyResultBox.classList.add("hidden");
     if (activeResultBox) activeResultBox.classList.remove("hidden");
 
     if (!riskGaugeChart) initRiskGaugeChart();
     if (!biomarkerRadarChart) initBiomarkerRadarChart();
+
+    if (typeof switchActiveView === "function") {
+      switchActiveView("result");
+    }
 
     if (mainResultBanner && bannerIcon && bannerDiagnosisTitle) {
       if (isCKD) {
@@ -1631,8 +1798,153 @@ document.addEventListener("DOMContentLoaded", () => {
   if (topbarBtnPrint) topbarBtnPrint.addEventListener("click", triggerPrint);
   if (btnOpenPrint) btnOpenPrint.addEventListener("click", triggerPrint);
 
-  // Khởi động tự động nạp ca bệnh mẫu đầu tiên khi vừa mở trang Web
-  setTimeout(() => {
-    loadPatientData("BN-2026-0841");
-  }, 250);
+  // Không tự động chạy chẩn đoán khi mới mở trang — chờ bác sĩ bấm nút "Chẩn Đoán"
+  // (Form đã được điền sẵn giá trị mặc định của ca BN-2026-0841 trong HTML)
+
+  // ==========================================
+  // 15. COLLAPSIBLE TASKBAR & MINIMALIST VIEW SWITCHING
+  // ==========================================
+  const sidebarEl = document.querySelector(".huit-sidebar");
+  const sidebarToggleBtn = document.getElementById("sidebarToggleBtn");
+  const sidebarCollapseInnerBtn = document.getElementById("sidebarCollapseInnerBtn");
+  const viewNavLinks = document.querySelectorAll(".sidebar-nav .nav-item a[data-view]");
+
+  const viewSectionsMap = {
+    diagnosis: ["diagnosis-form-card"],
+    result: ["xai-section"],
+    patients: ["patient-queue-section"],
+    benchmark: ["benchmark-comparison-section"],
+    xai: ["why-result-section"],
+    dataset: ["full-dataset-section"],
+    analytics: ["analytics-hub", "metrics-report"]
+  };
+
+  const allManagedIds = [
+    "patient-queue-section",
+    "diagnosis-section",
+    "benchmark-comparison-section",
+    "why-result-section",
+    "full-dataset-section",
+    "analytics-hub",
+    "metrics-report"
+  ];
+
+  function toggleSidebar() {
+    if (!sidebarEl) return;
+    if (window.innerWidth <= 768) {
+      sidebarEl.classList.toggle("mobile-open");
+      return;
+    }
+    const isCollapsed = sidebarEl.classList.toggle("collapsed");
+    try {
+      localStorage.setItem("huit_sidebar_collapsed", isCollapsed ? "1" : "0");
+    } catch (_) {}
+  }
+
+  // Restore saved sidebar preference
+  try {
+    if (sidebarEl && localStorage.getItem("huit_sidebar_collapsed") === "1" && window.innerWidth > 768) {
+      sidebarEl.classList.add("collapsed");
+    }
+  } catch (_) {}
+
+  if (sidebarToggleBtn) sidebarToggleBtn.addEventListener("click", toggleSidebar);
+  if (sidebarCollapseInnerBtn) sidebarCollapseInnerBtn.addEventListener("click", toggleSidebar);
+
+  // Ctrl+B shortcut to toggle sidebar
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+      e.preventDefault();
+      toggleSidebar();
+    }
+  });
+
+  function switchActiveView(viewKey) {
+    // Update active state on sidebar nav items
+    viewNavLinks.forEach(a => {
+      const li = a.closest(".nav-item");
+      if (!li) return;
+      if (a.getAttribute("data-view") === viewKey) {
+        li.classList.add("active");
+      } else {
+        li.classList.remove("active");
+      }
+    });
+
+    const diagSectionEl = document.getElementById("diagnosis-section");
+    const formCardEl = diagSectionEl ? diagSectionEl.querySelector(".form-container-card") : null;
+    const resultCardEl = document.getElementById("xai-section");
+
+    if (viewKey === "all") {
+      allManagedIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("view-hidden");
+      });
+      if (formCardEl) formCardEl.classList.remove("view-hidden");
+      if (resultCardEl) resultCardEl.classList.remove("view-hidden");
+    } else if (viewKey === "diagnosis") {
+      allManagedIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === "diagnosis-section") el.classList.remove("view-hidden");
+        else el.classList.add("view-hidden");
+      });
+      if (formCardEl) formCardEl.classList.remove("view-hidden");
+      if (resultCardEl) resultCardEl.classList.add("view-hidden");
+    } else if (viewKey === "result") {
+      allManagedIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === "diagnosis-section") el.classList.remove("view-hidden");
+        else el.classList.add("view-hidden");
+      });
+      if (formCardEl) formCardEl.classList.add("view-hidden");
+      if (resultCardEl) {
+        resultCardEl.classList.remove("view-hidden");
+        resultCardEl.classList.remove("result-hidden");
+      }
+    } else {
+      const visibleSet = new Set(viewSectionsMap[viewKey] || ["diagnosis-section"]);
+      allManagedIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (visibleSet.has(id)) {
+          el.classList.remove("view-hidden");
+        } else {
+          el.classList.add("view-hidden");
+        }
+      });
+    }
+
+    // Close mobile drawer after selection
+    if (sidebarEl && window.innerWidth <= 768) {
+      sidebarEl.classList.remove("mobile-open");
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  viewNavLinks.forEach(a => {
+    a.addEventListener("click", (e) => {
+      const viewKey = a.getAttribute("data-view");
+      if (!viewKey) return;
+      e.preventDefault();
+      switchActiveView(viewKey);
+    });
+  });
+
+  // Ẩn khối kết quả khi mới mở trang — chỉ hiện sau khi bác sĩ bấm "Chẩn Đoán"
+  const xaiSectionInit = document.getElementById("xai-section");
+  if (xaiSectionInit) xaiSectionInit.classList.add("result-hidden");
+
+  // Ẩn lại kết quả khi bấm Làm Mới Dữ Liệu
+  if (btnReset && xaiSectionInit) {
+    btnReset.addEventListener("click", () => {
+      xaiSectionInit.classList.add("result-hidden");
+      xaiSectionInit.classList.remove("result-reveal");
+    });
+  }
+
+  // Start in clean, focused Diagnosis view
+  switchActiveView("diagnosis");
 });
