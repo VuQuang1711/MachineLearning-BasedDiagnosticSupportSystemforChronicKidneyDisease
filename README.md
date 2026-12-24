@@ -93,19 +93,19 @@ Pipeline trong `CKDDataLoader.get_preprocessing_pipeline()` dùng `ColumnTransfo
 
 Với biến định lượng $x_j$, giá trị sau xử lý được xác định như sau:
 
-$$
+```math
 x_j^{*} =
 \begin{cases}
 x_j, & \text{nếu } x_j \text{ có dữ liệu} \\
 \operatorname{median}_{\text{train}}(x_j), & \text{nếu } x_j \text{ bị thiếu}
 \end{cases}
-$$
+```
 
 Chuẩn hóa Z-score được thực hiện theo:
 
-$$
+```math
 z_j = \frac{x_j^{*} - \mu_j}{\sigma_j}
-$$
+```
 
 Trong đó $\mu_j$ và $\sigma_j$ được học từ tập dùng để `fit`, không phải từ toàn bộ dữ liệu. Sau One-Hot Encoding, 24 đặc trưng ban đầu được biểu diễn thành **35 chiều** theo metadata của mô hình.
 
@@ -135,9 +135,9 @@ Notebook khảo sát sáu thuật toán: Logistic Regression, k-Nearest Neighbor
 
 Mỗi cây $h_b(x)$ tạo một dự đoán. Xác suất lớp được tổng hợp từ các cây:
 
-$$
+```math
 \hat{P}(y=1 \mid x) = \frac{1}{B} \sum_{b=1}^{B} P_b(y=1 \mid x)
-$$
+```
 
 Trong đó $B$ là số cây. Ứng dụng lấy ngưỡng quyết định `DECISION_THRESHOLD = 0.50` để chuyển xác suất thành nhãn dự đoán.
 
@@ -154,9 +154,9 @@ Mã nguồn `src/model_logic.py` hiện cấu hình bộ phân lớp như sau:
 
 Với entropy, độ hỗn tạp của nút $t$ được biểu diễn:
 
-$$
+```math
 H(t) = -\sum_{c=1}^{C} p_c \log_2 p_c
-$$
+```
 
 Quy ước $0 \cdot \log_2 0 = 0$. Một phép chia được đánh giá bằng độ giảm entropy có trọng số giữa nút cha và các nút con. Các siêu tham số trong bảng là cấu hình thực tế của ứng dụng; không đồng nhất chúng với mọi cấu hình thử nghiệm trong notebook.
 
@@ -166,17 +166,17 @@ Quy ước $0 \cdot \log_2 0 = 0$. Một phép chia được đánh giá bằng 
 
 Với CKD là lớp dương:
 
-$$
+```math
 \text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
 \qquad
 \text{Precision} = \frac{TP}{TP + FP}
-$$
+```
 
-$$
+```math
 \text{Recall} = \frac{TP}{TP + FN}
 \qquad
 F_1 = \frac{2 \cdot \text{Precision} \cdot \text{Recall}}{\text{Precision} + \text{Recall}}
-$$
+```
 
 - **TP:** ca CKD được dự đoán là CKD.
 - **TN:** ca không CKD được dự đoán là không CKD.
@@ -244,9 +244,9 @@ Các ghi chú theo ngưỡng là **quy tắc hỗ trợ diễn giải**, không 
 
 Mã nguồn tính eGFR theo dạng MDRD rút gọn:
 
-$$
+```math
 \text{eGFR} = 175 \times \text{SCr}^{-1.154} \times \text{Age}^{-0.203} \times k_{\text{giới}}
-$$
+```
 
 Trong đó $k_{\text{giới}} = 0{,}742$ nếu giới tính là nữ và $k_{\text{giới}} = 1$ trong trường hợp còn lại.
 
