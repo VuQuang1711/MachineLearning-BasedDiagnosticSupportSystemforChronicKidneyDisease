@@ -97,7 +97,7 @@ Với biến định lượng $x_j$, giá trị sau xử lý được xác đị
 x_j^{*} =
 \begin{cases}
 x_j, & \text{nếu } x_j \text{ có dữ liệu} \\
-\operatorname{median}_{\text{train}}(x_j), & \text{nếu } x_j \text{ bị thiếu}
+\mathrm{median}_{\text{train}}(x_j), & \text{nếu } x_j \text{ bị thiếu}
 \end{cases}
 ```
 
