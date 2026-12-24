@@ -91,23 +91,16 @@ Pipeline trong `CKDDataLoader.get_preprocessing_pipeline()` dùng `ColumnTransfo
 | 11 biến định lượng | Điền thiếu bằng trung vị, sau đó chuẩn hóa bằng `StandardScaler`. |
 | 13 biến định tính | Điền thiếu bằng giá trị xuất hiện nhiều nhất, sau đó One-Hot Encoding với `drop="first"` và `handle_unknown="ignore"`. |
 
-Với biến định lượng $x_j$, trung vị được ước lượng trên dữ liệu huấn luyện của lần `fit`:
+Với biến định lượng `x_j`, giá trị sau xử lý được xác định như sau:
 
-$$
-x_j^{*} =
-\begin{cases}
-x_j, & \text{nếu }x_j\text{ không thiếu}\\
-\operatorname{median}(x_j\text{ trên tập fit}), & \text{nếu }x_j\text{ bị thiếu}
-\end{cases}
-$$
+- Nếu `x_j` có dữ liệu: `x*_j = x_j`.
+- Nếu `x_j` bị thiếu: `x*_j = median_train(x_j)`.
 
 Chuẩn hóa Z-score được thực hiện theo:
 
-$$
-z_j = \frac{x_j^{*} - \mu_j}{\sigma_j}
-$$
+`z_j = (x*_j - μ_j) / σ_j`
 
-Trong đó $\mu_j$ và $\sigma_j$ được học từ tập dùng để `fit`, không phải từ toàn bộ dữ liệu. Sau One-Hot Encoding, 24 đặc trưng ban đầu được biểu diễn thành **35 chiều** theo metadata của mô hình.
+Trong đó `μ_j` và `σ_j` được học từ tập dùng để `fit`, không phải từ toàn bộ dữ liệu. Sau One-Hot Encoding, 24 đặc trưng ban đầu được biểu diễn thành **35 chiều** theo metadata của mô hình.
 
 ### 4.2. Chia dữ liệu
 
@@ -133,13 +126,11 @@ Notebook khảo sát sáu thuật toán: Logistic Regression, k-Nearest Neighbor
 
 ### 5.1. Random Forest trong ứng dụng
 
-Mỗi cây $h_b(x)$ tạo một dự đoán. Xác suất lớp được tổng hợp từ các cây:
+Mỗi cây `h_b(x)` tạo một dự đoán. Xác suất lớp được tổng hợp từ các cây:
 
-$$
-\hat{P}(y=1\mid x) = \frac{1}{B}\sum_{b=1}^{B} P_b(y=1\mid x)
-$$
+`P_hat(y=1 | x) = (1/B) × Σ[b=1..B] P_b(y=1 | x)`
 
-Trong đó $B$ là số cây. Ứng dụng lấy ngưỡng quyết định `DECISION_THRESHOLD = 0.50` để chuyển xác suất thành nhãn dự đoán.
+Trong đó `B` là số cây. Ứng dụng lấy ngưỡng quyết định `DECISION_THRESHOLD = 0.50` để chuyển xác suất thành nhãn dự đoán.
 
 Mã nguồn `src/model_logic.py` hiện cấu hình bộ phân lớp như sau:
 
@@ -152,13 +143,11 @@ Mã nguồn `src/model_logic.py` hiện cấu hình bộ phân lớp như sau:
 | `min_samples_leaf` | 3 |
 | `random_state` | 42 |
 
-Với entropy, độ hỗn tạp của nút $t$ được biểu diễn:
+Với entropy, độ hỗn tạp của nút `t` được biểu diễn:
 
-$$
-H(t) = -\sum_{c=1}^{C}p_c\log_2(p_c)
-$$
+`H(t) = -Σ[c=1..C] p_c × log₂(p_c)`
 
-Một phép chia được đánh giá bằng độ giảm entropy có trọng số giữa nút cha và các nút con. Các siêu tham số trong bảng là cấu hình thực tế của ứng dụng; không đồng nhất chúng với mọi cấu hình thử nghiệm trong notebook.
+Quy ước `0 × log₂(0) = 0`. Một phép chia được đánh giá bằng độ giảm entropy có trọng số giữa nút cha và các nút con. Các siêu tham số trong bảng là cấu hình thực tế của ứng dụng; không đồng nhất chúng với mọi cấu hình thử nghiệm trong notebook.
 
 ## 6. Đánh giá mô hình
 
@@ -166,20 +155,10 @@ Một phép chia được đánh giá bằng độ giảm entropy có trọng s�
 
 Với CKD là lớp dương:
 
-$$
-\text{Accuracy} = \frac{TP+TN}{TP+TN+FP+FN}
-$$
-
-$$
-\text{Precision} = \frac{TP}{TP+FP}, \qquad
-\text{Recall} = \frac{TP}{TP+FN}
-$$
-
-$$
-\text{F1} = 2\cdot
-\frac{\text{Precision}\cdot\text{Recall}}
-{\text{Precision}+\text{Recall}}
-$$
+- `Accuracy = (TP + TN) / (TP + TN + FP + FN)`
+- `Precision = TP / (TP + FP)`
+- `Recall = TP / (TP + FN)`
+- `F1 = 2 × Precision × Recall / (Precision + Recall)`
 
 - **TP:** ca CKD được dự đoán là CKD.
 - **TN:** ca không CKD được dự đoán là không CKD.
@@ -220,19 +199,17 @@ Việc giữ Random Forest trong ứng dụng dựa trên thiết kế mô hình
 
 Ma trận nhầm lẫn theo thứ tự nhãn `[0, 1]`:
 
-$$
-\begin{bmatrix}
-29 & 1\\
-2 & 48
-\end{bmatrix}
-$$
+| Nhãn thực tế / nhãn dự đoán | 0 | 1 |
+| :--- | ---: | ---: |
+| 0 | 29 | 1 |
+| 1 | 2 | 48 |
 
 Thế số từ ma trận:
 
-- Accuracy $=(29+48)/80=0,9625$, tương đương **96,25%**.
-- Precision $=48/(48+1)\approx0,9796$, tương đương **97,96%**.
-- Recall $=48/(48+2)=0,96$, tương đương **96,00%**.
-- F1-score $=2\cdot48/(2\cdot48+1+2)\approx0,9697$, tương đương **96,97%**.
+- Accuracy: `(29 + 48) / 80 = 0,9625`, tương đương **96,25%**.
+- Precision: `48 / (48 + 1) ≈ 0,9796`, tương đương **97,96%**.
+- Recall: `48 / (48 + 2) = 0,96`, tương đương **96,00%**.
+- F1-score: `2 × 48 / (2 × 48 + 1 + 2) ≈ 0,9697`, tương đương **96,97%**.
 
 Như vậy, trong 50 ca CKD của tập kiểm thử, mô hình nhận diện 48 ca và bỏ sót 2 ca. Đây là kết quả thực nghiệm trên tập dữ liệu nhỏ, không phải bảo đảm hiệu năng lâm sàng.
 
@@ -249,16 +226,9 @@ Các ghi chú theo ngưỡng là **quy tắc hỗ trợ diễn giải**, không 
 
 Mã nguồn tính eGFR theo dạng MDRD rút gọn:
 
-$$
-\text{eGFR} =
-175 \times \text{SCr}^{-1.154}
-\times \text{Age}^{-0.203}
-\times
-\begin{cases}
-0.742, & \text{nếu giới tính là nữ}\\
-1, & \text{trường hợp khác}
-\end{cases}
-$$
+`eGFR = 175 × SCr^(-1.154) × Age^(-0.203) × hệ_số_giới`
+
+Trong đó `hệ_số_giới = 0,742` nếu giới tính là nữ và `1` trong trường hợp còn lại.
 
 Đây là giá trị ước tính phục vụ minh họa. Chẩn đoán CKD cần đánh giá lâm sàng và các tiêu chí chuyên môn; không thể kết luận chỉ từ dự đoán của mô hình hoặc một phép tính eGFR trong ứng dụng.
 
