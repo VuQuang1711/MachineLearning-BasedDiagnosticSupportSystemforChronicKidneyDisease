@@ -1,132 +1,410 @@
-# HỆ THỐNG MÁY HỌC HỖ TRỢ CHẨN ĐOÁN BỆNH THẬN MÃN TÍNH (CKD)
+# Hệ thống học máy hỗ trợ sàng lọc bệnh thận mạn tính
 
-**Mã đề tài:** BT04 — Chẩn Đoán Bệnh Thận (Kidney Disease Diagnosis)  
-**Học phần:** Học Máy (Machine Learning) — Năm học: 2026–2027  
-**Lớp học phần:** 15DHKHDL04  
-**Giảng viên hướng dẫn (GVHD):** ThS. Nguyễn Thị Huyền Trang  
-**Bộ môn:** Khoa học Dữ liệu (KHDL) — Khoa Công Nghệ Thông Tin — Trường Đại học Công Thương TP.HCM (HUIT)  
-**Tập dữ liệu:** Kaggle / UCI Chronic Kidney Disease Dataset ($N = 400$, $D = 24$)
+## Tóm tắt
 
----
+Dự án xây dựng một quy trình phân loại nhị phân nhằm hỗ trợ sàng lọc bệnh thận mạn tính (*Chronic Kidney Disease*, CKD) từ các đặc trưng xét nghiệm và tiền sử bệnh lý. Quy trình bao gồm kiểm tra dữ liệu, tiền xử lý, huấn luyện và so sánh thuật toán, đánh giá mô hình, lưu pipeline bằng Joblib và ứng dụng web Flask minh họa dự đoán.
 
-## 👥 THÀNH VIÊN NHÓM & BẢNG PHÂN CÔNG NHIỆM VỤ CHI TIẾT
+Đây là sản phẩm phục vụ học tập và trình diễn kỹ thuật. Mô hình, các ngưỡng tham chiếu và phần giải thích không thay thế việc khám, chẩn đoán hoặc điều trị của nhân viên y tế.
 
-*(Thiết kế theo Đề cương chi tiết học phần 15 tuần & Khung đánh giá Rubric 10 điểm của Bộ môn Khoa học Dữ liệu - HUIT)*
+## 1. Mục tiêu
 
-### 1. Bảng Phân Công Nhiệm Vụ & Đánh Giá Đóng Góp
+- Khảo sát bộ dữ liệu CKD và chất lượng các trường thông tin.
+- Trực quan hóa phân bố lớp, một số đặc trưng và tương quan giữa biến định lượng.
+- So sánh các thuật toán phân lớp trên cùng một cách chia dữ liệu.
+- Xây dựng pipeline xử lý dữ liệu thiếu, mã hóa biến phân loại và huấn luyện Random Forest.
+- Đánh giá bằng các chỉ số phân loại, kiểm tra chéo và tập kiểm thử giữ riêng.
+- Lưu mô hình và minh họa suy luận thông qua ứng dụng Flask.
 
-| STT | Họ và Tên | Mã Số SV | Vai Trò Đảm Nhận | Nhiệm Vụ Chi Tiết Trong Toàn Bộ Dự Án | Chuẩn Đầu Ra (Rubric) | Tỷ Lệ Hoàn Thành |
-| :---: | :--- | :---: | :--- | :--- | :---: | :---: |
-| 1 | **Võ Tấn Đạt**<br>*(Nhóm Trưởng)* | **2045240___** | Trưởng nhóm & Kiến trúc sư hệ thống *(Team Lead & System Architect)* | • Điều phối tiến độ 15 tuần theo đúng kế hoạch đề cương HUIT.<br>• Thiết kế cấu trúc kiến trúc phần mềm 3 tầng phân tách độc lập (Data - Logic - Web).<br>• Xây dựng và kiểm chuẩn Pipeline đóng gói nguyên khối `ColumnTransformer` + `RandomForestClassifier` xuất file `models/kidney_disease_pipeline.joblib`.<br>• Tích hợp toàn bộ mã nguồn, điều phối kịch bản báo cáo và chủ trì thuyết trình bảo vệ đồ án. | **CLO2, CLO3**<br>*(3.0đ / 10đ)* | **100%** |
-| 2 | **Triệu Thị Thu Ngân** | **2405240___** | Chuyên viên Khám phá & Trực quan hóa Dữ liệu *(Data Analyst & EDA)* | • Thu thập, kiểm tra tính toàn vẹn 400 mẫu bệnh án Kaggle/UCI CKD.<br>• Phân tích thống kê mô tả 24 biến lâm sàng, đánh giá mất cân bằng nhãn ($250/150$).<br>• Thiết lập hệ thống biểu đồ EDA chuyên sâu: "Tam giác vàng sinh hóa" (Creatinine, Hemo, Albumin), Heatmap tương quan Pearson đa biến.<br>• Phụ trách biên soạn Mục 5 báo cáo (Mô tả & Trực quan hóa dữ liệu). | **CLO1**<br>*(1.0đ / 10đ)* | **100%** |
-| 3 | **Vũ Thế Quang** | **2045240___** | Kỹ sư Tiền xử lý & Kiểm chuẩn Phần mềm *(Data Preprocessing & QA Engineer)* | • Làm sạch ký tự rác (`\t`, `?`), kiểm toán dữ liệu đầu vào (`duplicated`, `nunique`, cột hằng số, `id`), chuẩn hóa chuỗi phân loại nhãn và danh mục.<br>• Thiết kế Pipeline tiền xử lý chuẩn y khoa chống rò rỉ dữ liệu (*Data Leakage*): SimpleImputer (Median/Mode), One-Hot Encoder, StandardScaler (`24 -> 35` chiều sạch).<br>• Xây dựng trọn bộ 17 ca kiểm thử đơn vị tự động (`test/MainTest_*.py`) kiểm tra dữ liệu, kiểm toán EDA, mô hình và độ an toàn API.<br>• Phụ trách biên soạn Mục 6 báo cáo (Quy trình tiền xử lý dữ liệu chuẩn y khoa). | **CLO1, CLO2**<br>*(2.0đ / 10đ)* | **100%** |
-| 4 | **Nguyễn Đình Bảo Tấn** | **2405240___** | Kỹ sư Mô hình Học máy & Tối ưu hóa Siêu tham số *(ML Modeling & Tuning)* | • Nghiên cứu cơ sở toán học 6 thuật toán phân lớp (RF, SVM, LR, DT, GNB, k-NN) và phương pháp giảm chiều PCA.<br>• Cài đặt thực nghiệm huấn luyện mô hình Baseline và so sánh hiệu năng.<br>• Tinh chỉnh siêu tham số tối ưu bằng `GridSearchCV` 5-Fold Stratified CV, phân tích đường cong ROC-AUC và ma trận nhầm lẫn ưu tiên độ nhạy Recall.<br>• Phụ trách biên soạn Mục 4 (Lý thuyết toán học) và Mục 7-8 (Huấn luyện & Đánh giá). | **CLO1, CLO4**<br>*(2.0đ / 10đ)* | **100%** |
-| 5 | **Nguyễn Thanh Nhàn** | **2405240___** | Kỹ sư Ứng dụng & Trí tuệ Nhân tạo Giải thích được *(Fullstack Web & Clinical XAI)* | • Phát triển ứng dụng Web lâm sàng hiện đại HUIT Hospital CDSS (`src/app.py`, `templates/`, `static/`).<br>• Xây dựng trung tâm trực quan hóa: Đồng hồ đo nguy cơ Half-Gauge, biểu đồ Radar sinh hóa, biểu đồ cột so sánh mô hình.<br>• Tích hợp khối Explainable AI (XAI): Diễn giải công thức lọc cầu thận eGFR MDRD KDIGO 2024, bảng đối chiếu 24 chỉ số bình thường Bullet Bar và Dataset Explorer 400 ca bệnh.<br>• Phụ trách biên soạn Mục 9 báo cáo (Ứng dụng minh họa) và Phụ lục. | **CLO1, CLO2, CLO3**<br>*(3.0đ / 10đ)* | **100%** |
+## 2. Kiến trúc và luồng xử lý
 
----
+Ứng dụng được tổ chức thành ba lớp chính:
 
-### 2. Kế Hoạch Triển Khai 15 Tuần Chuẩn Đề Cương HUIT
+| Lớp | Thành phần | Trách nhiệm |
+| :--- | :--- | :--- |
+| Giao diện (Presentation) | `src/app.py`, `templates/`, `static/` | Phục vụ trang web, nhận yêu cầu HTTP và trả kết quả. |
+| Nghiệp vụ và mô hình (Business/Model) | `src/model_logic.py`, `src/xai_explainer.py` | Nạp pipeline, dự đoán, tính một số thông tin tham khảo và tạo nội dung giải thích. |
+| Dữ liệu (Data) | `src/data_loader.py`, `src/config.py`, CSV, SQLite | Nạp/làm sạch dữ liệu, khai báo đặc trưng, đường dẫn và lưu hồ sơ demo. |
 
 ```mermaid
-gantt
-    title KẾ HOẠCH THỰC HIỆN ĐỒ ÁN HỌC MÁY 15 TUẦN — LỚP 15DHKHDL04
-    dateFormat  YYYY-MM-DD
-    section Giai đoạn 1: Khởi động & Nộp Báo cáo Tiến độ (20%)
-    Tuần 1 - 3: Nghiên cứu đề tài & Tìm hiểu lý thuyết 6 thuật toán      :2026-09-01, 21d
-    Tuần 4 - 6: Thu thập dữ liệu, EDA trực quan & Tiền xử lý chống rò rỉ:2026-09-22, 21d
-    Tuần 7 - 8: Huấn luyện Baseline & NỘP BÁO CÁO TIẾN ĐỘ TUẦN 8 (20%)  :2026-10-13, 14d
-    section Giai đoạn 2: Tối ưu hóa, Triển khai & Báo cáo Hoàn chỉnh (80%)
-    Tuần 9 - 10: Tinh chỉnh GridSearchCV, 5-Fold CV & Lưu mô hình Joblib :2026-10-27, 14d
-    Tuần 11 - 12: Xây dựng Web App HUIT Hospital CDSS & Khối giải trình XAI:2026-11-10, 14d
-    Tuần 13 - 14: Bộ kiểm thử tự động, Viết báo cáo & NỘP BÀI TUẦN 14  :2026-11-24, 14d
-    Tuần 15: THUYẾT TRÌNH & BẢO VỆ ĐỒ ÁN TRƯỚC HỘI ĐỒNG                 :2026-12-08, 7d
+flowchart LR
+    A[CSV CKD] --> B[Nạp và làm sạch]
+    B --> C[Chia train/test phân tầng]
+    C --> D[Pipeline tiền xử lý]
+    D --> E[Random Forest]
+    E --> F[Đánh giá và lưu Joblib]
+    G[Thông tin đầu vào từ giao diện] --> H[Chuẩn hóa bản ghi]
+    H --> I[Pipeline đã lưu]
+    I --> J[Nhãn và xác suất dự đoán]
+    J --> K[Diễn giải tham khảo và giao diện]
 ```
 
----
+Luồng dự đoán trên ứng dụng: nhận bản ghi → chuẩn hóa dữ liệu đầu vào → biến đổi bằng pipeline đã lưu → tính xác suất và nhãn → trình bày kết quả cùng các thông tin đối chiếu. Bộ tiền xử lý được lưu cùng bộ phân lớp để tránh phải tái tạo thủ công phép biến đổi khi suy luận.
 
-## 1. GIỚI THIỆU TỔNG QUAN HỆ THỐNG
+## 3. Dữ liệu
 
-Bệnh thận mãn tính (*Chronic Kidney Disease* - CKD) là bệnh lý nguy hiểm tiến triển âm thầm, thường chỉ bộc lộ triệu chứng khi thận đã tổn thương nặng. Đồ án xây dựng một hệ thống học máy toàn diện hỗ trợ sàng lọc và phát hiện sớm nguy cơ CKD dựa trên 24 chỉ số xét nghiệm sinh hóa máu, phân tích nước tiểu và tiền sử bệnh lý, tích hợp giao diện quản lý bệnh viện **HUIT HOSPITAL** (Trường Đại học Công Thương TP.HCM).
+### 3.1. Nguồn và quy mô
 
-Hệ thống được thiết kế theo chuẩn kỹ thuật công nghiệp & y tế:
-- **Kiến trúc phần mềm 3 tầng (3-Tier Architecture):** Tách biệt rạch ròi giữa Data Layer, Business/Model Logic Layer và Presentation Layer (Flask Web API).
-- **Hệ thống Quản lý Bệnh viện (HIS & CDSS):** Quản lý danh sách bệnh nhân (thêm, sửa, xóa; lưu bằng SQLite và khởi tạo 5 hồ sơ mẫu), theo dõi tình trạng tiếp nhận từ chờ khám đến xuất viện, hồ sơ hành chính EMR, phân tích 24 chỉ số cận lâm sàng và in ấn bệnh án điện tử chuẩn y tế.
-- **Trực quan hóa Dữ liệu Hiện đại (Data Visualization):**
-  - **Đồng hồ đo nguy cơ CKD (Half-Gauge Chart):** Kim đo xác suất động với dải màu an toàn $\to$ cảnh báo.
-  - **Biểu đồ Radar đa chiều sinh hóa (Biomarker Radar):** Đối chiếu 6 chỉ số sinh tồn của bệnh nhân với ngưỡng an toàn.
-  - **Trung tâm Phân tích Trực quan (Visual Analytics Hub):** Biểu đồ so sánh 6 mô hình ML, biểu đồ tầm quan trọng đặc trưng (Feature Importance), thư viện đồ thị ROC / Confusion Matrix / PCA với cửa sổ phóng to Lightbox Modal.
-- **Quy trình chuẩn hóa chống rò rỉ dữ liệu (Data Leakage):** Pipeline `ColumnTransformer` tích hợp `SimpleImputer` (Median cho biến số, Mode cho biến danh mục), `StandardScaler` và `OneHotEncoder`.
-- **Đóng gói mô hình nguyên khối:** Xuất bản mô hình thành tệp nhị phân duy nhất `models/kidney_disease_pipeline.joblib`.
-- **Trí tuệ Nhân tạo Giải thích được (Clinical XAI Engine — Tại sao có kết quả này?):** Phân tích cơ chế suy luận 3 cấp độ (Màng lọc cầu thận, Tốc độ lọc eGFR, Biến chứng toàn thân), diễn giải từng bước thế số công thức MDRD, và biểu đồ thanh đo trọng số tác động của từng chỉ số lâm sàng (Feature Impact Waterfall).
-- **Đối chiếu 24 Chỉ số Lâm sàng với Khoảng chuẩn Sinh lý:** Bảng đối chiếu tự động so sánh từng giá trị của người bệnh với ngưỡng chuẩn người bình thường (KDIGO 2024 & Bộ Y Tế), tính toán phần trăm độ lệch và hiển thị thanh đo trực quan Bullet Range Bar.
-- **Kho Dữ liệu Gốc 400 Ca Bệnh án (Dataset Explorer):** Trình duyệt toàn bộ 400 mẫu bệnh án với bộ lọc phân loại (CKD / NotCKD), tìm kiếm nhanh và nút bấm **"⚡ Chọn Phân Tích"** trên từng dòng để nạp và dự đoán tức thì.
-- **Kê đơn thuốc & Phác đồ điều trị KDIGO:** Tự động gợi ý đơn thuốc thông minh (Losartan, Forxiga, Sắt/EPO, Furosemide) và chế độ ăn nhạt, giảm đạm.
+Tệp dữ liệu chính là `DatasetForProject/MLDataset/kidney_disease.csv`; bản dự phòng nằm tại `data/kidney_disease.csv`. Metadata của dự án ghi nguồn dữ liệu là Kaggle / UCI Chronic Kidney Disease Dataset.
 
----
+`CKDDataLoader` ưu tiên tệp trong `DatasetForProject/MLDataset/`; nếu không tìm thấy, mã nguồn có nhánh thử tải qua KaggleHub. Để chạy ổn định và tái lập, nên chuẩn bị sẵn CSV cục bộ.
 
-## 2. KẾT QUẢ THỰC NGHIỆM ĐÁNH GIÁ 6 MÔ HÌNH
+| Thuộc tính tổng quan | Giá trị |
+| :--- | :---: |
+| Số bản ghi | 400 |
+| Đặc trưng đầu vào | 24 |
+| Biến định lượng | 11 |
+| Biến định tính | 13 |
+| Bản ghi CKD | 250 |
+| Bản ghi không CKD | 150 |
 
-Đo đạc thực tế trên tập kiểm thử độc lập ($80$ bệnh nhân, gồm $30$ ca đối chứng và $50$ ca bệnh):
+Nhãn `classification` được chuẩn hóa và ánh xạ thành `target`: `ckd → 1`, `notckd → 0`. Trong đánh giá, CKD là lớp dương tính.
 
-| Thuật toán Phân lớp | Accuracy (%) | Precision (%) | Recall (%) | F1-Score (%) | ROC-AUC | Đánh giá Lâm sàng |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Gaussian Naïve Bayes** | 100.00% | 100.00% | **100.00%** | 100.00% | 1.0000 | Phân tách xuất sắc trên mẫu Test (nhưng vi phạm giả định độc lập) |
-| **SVM (RBF Kernel)** | 98.75% | 100.00% | **98.00%** | 98.99% | 0.9993 | Không có báo động giả (FP=0), 1 FN |
-| **Logistic Regression** | 97.50% | 100.00% | **96.00%** | 97.96% | 0.9987 | Hệ số tường minh, suy luận siêu nhanh |
-| **Random Forest (Selected)** | 96.25% | 97.96% | **96.00%** | 96.97% | 0.9980 | **Mô hình triển khai chính thức (CV Recall 98.50% ± 1.22%, hỗ trợ XAI)** |
-| **Decision Tree (CART)** | 95.00% | 97.92% | **94.00%** | 95.92% | 0.9687 | Trực quan dạng cây, 3 FN |
-| **k-NN ($k=5$)** | 92.50% | 100.00% | **88.00%** | 93.62% | 0.9887 | Bị loãng khoảng cách do 35 chiều |
+### 3.2. Đặc trưng đầu vào
 
-> [!IMPORTANT]
-> Trong y tế, chỉ số **Recall** (Độ nhạy phát hiện bệnh) được ưu tiên hàng đầu để triệt tiêu lỗi bỏ sót bệnh nhân suy thận (*False Negative*). Toàn bộ các mô hình chính đều đạt $\text{Recall} \ge 96.0\%$.
+| Nhóm | Các trường |
+| :--- | :--- |
+| Định lượng | `age`, `bp`, `bgr`, `bu`, `sc`, `sod`, `pot`, `hemo`, `pcv`, `wc`, `rc` |
+| Định tính | `sg`, `al`, `su`, `rbc`, `pc`, `pcc`, `ba`, `htn`, `dm`, `cad`, `appet`, `pe`, `ane` |
 
----
+Các tên trường được giữ theo bộ dữ liệu gốc. Đơn vị và cách diễn giải cần đối chiếu tài liệu bộ dữ liệu; README này không xác lập ngưỡng chẩn đoán lâm sàng.
 
-## 3. HƯỚNG DẪN CÀI ĐẶT & KHỞI CHẠY HỆ THỐNG
+### 3.3. Kiểm tra và làm sạch
 
-### 3.1. Cài đặt Môi trường
-Yêu cầu Python $\ge 3.10$ (khuyến nghị Python 3.11 hoặc 3.13).
+Các bước thực hiện trong `src/data_loader.py` và notebook:
 
-```bash
-# Cài đặt toàn bộ thư viện phụ thuộc
-pip install -r requirements.txt
+1. Đọc CSV và loại cột `id` vì đây là định danh bản ghi, không phải đặc trưng dự đoán.
+2. Chuẩn hóa khoảng trắng, tab và nhãn lớp; chỉ giữ nhãn `ckd` hoặc `notckd`.
+3. Chuyển các trường định lượng về kiểu số; ký tự `?` và giá trị không chuyển đổi được trở thành thiếu.
+4. Chuẩn hóa các trường phân loại; chuỗi `?`, rỗng hoặc biểu diễn thiếu được xem là giá trị khuyết.
+5. Kiểm tra trùng lặp, cột hằng số và tỷ lệ khuyết thiếu.
+
+Theo `models/model_metadata.json`, dữ liệu có 0 dòng trùng lặp và 0 cột hằng số; sau khi loại `id`, có 1.012 ô khuyết trên 9.600 ô đặc trưng, tương đương **10,54%**. Các kết quả này mô tả tệp dữ liệu hiện có, không phải cam kết cho mọi phiên bản khác của bộ dữ liệu.
+
+## 4. Tiền xử lý và chia tập
+
+### 4.1. Điền thiếu và mã hóa
+
+Pipeline trong `CKDDataLoader.get_preprocessing_pipeline()` dùng `ColumnTransformer` để áp dụng các phép biến đổi theo nhóm:
+
+| Nhóm | Phép biến đổi |
+| :--- | :--- |
+| 11 biến định lượng | Điền thiếu bằng trung vị, sau đó chuẩn hóa bằng `StandardScaler`. |
+| 13 biến định tính | Điền thiếu bằng giá trị xuất hiện nhiều nhất, sau đó One-Hot Encoding với `drop="first"` và `handle_unknown="ignore"`. |
+
+Với biến định lượng $x_j$, trung vị được ước lượng trên dữ liệu huấn luyện của lần `fit`:
+
+$$
+x_j^{*} =
+\begin{cases}
+x_j, & \text{nếu }x_j\text{ không thiếu}\\
+\operatorname{median}(x_j\text{ trên tập fit}), & \text{nếu }x_j\text{ bị thiếu}
+\end{cases}
+$$
+
+Chuẩn hóa Z-score được thực hiện theo:
+
+$$
+z_j = \frac{x_j^{*} - \mu_j}{\sigma_j}
+$$
+
+Trong đó $\mu_j$ và $\sigma_j$ được học từ tập dùng để `fit`, không phải từ toàn bộ dữ liệu. Sau One-Hot Encoding, 24 đặc trưng ban đầu được biểu diễn thành **35 chiều** theo metadata của mô hình.
+
+### 4.2. Chia dữ liệu
+
+`train_test_split` dùng tỷ lệ kiểm thử **20%**, `stratify=y` để giữ tỷ lệ lớp và `random_state=42` để tái lập phép chia:
+
+- Tập huấn luyện: 320 bản ghi.
+- Tập kiểm thử: 80 bản ghi, gồm 30 bản ghi không CKD và 50 bản ghi CKD.
+
+Mô hình ứng dụng fit pipeline trên tập huấn luyện rồi đánh giá trên tập kiểm thử. Khi thay đổi dữ liệu, cần chạy lại quy trình và cập nhật metadata cùng mô hình tương ứng.
+
+## 5. Thuật toán phân lớp
+
+Notebook khảo sát sáu thuật toán: Logistic Regression, k-Nearest Neighbors, Support Vector Machine, Decision Tree, Gaussian Naive Bayes và Random Forest.
+
+| Thuật toán | Nguyên lý khái quát | Điểm cần lưu ý |
+| :--- | :--- | :--- |
+| Logistic Regression | Ước lượng xác suất lớp qua hàm logistic của tổ hợp tuyến tính các đặc trưng. | Ranh giới tuyến tính; hệ số có thể hỗ trợ diễn giải. |
+| k-NN | Dự đoán theo nhãn của các láng giềng gần nhất. | Nhạy với thang đo và số láng giềng. |
+| SVM | Tìm ranh giới phân lớp có biên lớn; kernel RBF mô hình hóa ranh giới phi tuyến. | Cần chuẩn hóa và lựa chọn siêu tham số phù hợp. |
+| Decision Tree | Chia dữ liệu đệ quy theo điều kiện làm giảm độ hỗn tạp. | Dễ đọc nhưng cây sâu có thể quá khớp. |
+| Gaussian Naive Bayes | Dùng định lý Bayes với giả định độc lập có điều kiện và phân phối Gaussian cho đặc trưng số. | Nhanh; giả định độc lập có thể không đúng hoàn toàn. |
+| Random Forest | Tổng hợp dự đoán từ nhiều cây được huấn luyện trên các mẫu và đặc trưng ngẫu nhiên. | Mô hình hóa quan hệ phi tuyến; có độ quan trọng đặc trưng toàn cục. |
+
+### 5.1. Random Forest trong ứng dụng
+
+Mỗi cây $h_b(x)$ tạo một dự đoán. Xác suất lớp được tổng hợp từ các cây:
+
+$$
+\hat{P}(y=1\mid x) = \frac{1}{B}\sum_{b=1}^{B} P_b(y=1\mid x)
+$$
+
+Trong đó $B$ là số cây. Ứng dụng lấy ngưỡng quyết định `DECISION_THRESHOLD = 0.50` để chuyển xác suất thành nhãn dự đoán.
+
+Mã nguồn `src/model_logic.py` hiện cấu hình bộ phân lớp như sau:
+
+| Siêu tham số | Giá trị |
+| :--- | :---: |
+| `criterion` | `entropy` |
+| `n_estimators` | 100 |
+| `max_depth` | 5 |
+| `min_samples_split` | 6 |
+| `min_samples_leaf` | 3 |
+| `random_state` | 42 |
+
+Với entropy, độ hỗn tạp của nút $t$ được biểu diễn:
+
+$$
+H(t) = -\sum_{c=1}^{C}p_c\log_2(p_c)
+$$
+
+Một phép chia được đánh giá bằng độ giảm entropy có trọng số giữa nút cha và các nút con. Các siêu tham số trong bảng là cấu hình thực tế của ứng dụng; không đồng nhất chúng với mọi cấu hình thử nghiệm trong notebook.
+
+## 6. Đánh giá mô hình
+
+### 6.1. Các chỉ số
+
+Với CKD là lớp dương:
+
+$$
+\text{Accuracy} = \frac{TP+TN}{TP+TN+FP+FN}
+$$
+
+$$
+\text{Precision} = \frac{TP}{TP+FP}, \qquad
+\text{Recall} = \frac{TP}{TP+FN}
+$$
+
+$$
+\text{F1} = 2\cdot
+\frac{\text{Precision}\cdot\text{Recall}}
+{\text{Precision}+\text{Recall}}
+$$
+
+- **TP:** ca CKD được dự đoán là CKD.
+- **TN:** ca không CKD được dự đoán là không CKD.
+- **FP:** ca không CKD bị dự đoán nhầm thành CKD.
+- **FN:** ca CKD bị dự đoán nhầm thành không CKD.
+- **ROC-AUC:** khả năng xếp hạng mẫu dương cao hơn mẫu âm trên các ngưỡng xác suất.
+
+Trong bài toán sàng lọc, cần xem xét Recall và FN cùng với Precision, chi phí kiểm tra tiếp theo và đánh giá chuyên môn; không nên tối ưu một chỉ số đơn lẻ.
+
+### 6.2. So sánh sáu mô hình trên tập kiểm thử
+
+Bảng dưới đây là kết quả so sánh trên cùng tập kiểm thử 80 bản ghi trong notebook:
+
+| Thuật toán | Accuracy | Precision | Recall | F1-score | ROC-AUC | FN |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Random Forest | 96,25% | 97,96% | 96,00% | 96,97% | 0,9980 | 2 |
+| SVM (RBF) | 98,75% | 100,00% | 98,00% | 98,99% | 0,9993 | 1 |
+| Logistic Regression | 97,50% | 100,00% | 96,00% | 97,96% | 0,9987 | 2 |
+| Decision Tree | 95,00% | 97,92% | 94,00% | 95,92% | 0,9687 | 3 |
+| Gaussian Naive Bayes | 100,00% | 100,00% | 100,00% | 100,00% | 1,0000 | 0 |
+| k-NN | 92,50% | 100,00% | 88,00% | 93,62% | 0,9887 | 6 |
+
+Đây là kết quả của **một phép chia cố định**, không chứng minh Gaussian Naive Bayes hoặc thuật toán nào luôn tốt hơn trên dữ liệu mới. Random Forest được dùng trong ứng dụng theo cấu hình nguồn hiện tại; bảng số liệu cho thấy mô hình này không dẫn đầu mọi chỉ số.
+
+Việc giữ Random Forest trong ứng dụng dựa trên thiết kế mô hình tập hợp, khả năng biểu diễn quan hệ phi tuyến và khả năng cung cấp độ quan trọng đặc trưng toàn cục. Đây là lý do lựa chọn cho hệ thống demo, không phải bằng chứng rằng Random Forest tốt hơn SVM hoặc Gaussian Naive Bayes trên mọi tập dữ liệu.
+
+### 6.3. Kết quả của pipeline đang lưu
+
+`models/model_metadata.json` ghi nhận kết quả của artifact Random Forest hiện có trên tập kiểm thử:
+
+| Chỉ số | Kết quả |
+| :--- | :---: |
+| Accuracy | 96,25% |
+| Precision | 97,96% |
+| Recall | 96,00% |
+| F1-score | 96,97% |
+| ROC-AUC | 0,9980 |
+
+Ma trận nhầm lẫn theo thứ tự nhãn `[0, 1]`:
+
+$$
+\begin{bmatrix}
+29 & 1\\
+2 & 48
+\end{bmatrix}
+$$
+
+Thế số từ ma trận:
+
+- Accuracy $=(29+48)/80=0,9625$, tương đương **96,25%**.
+- Precision $=48/(48+1)\approx0,9796$, tương đương **97,96%**.
+- Recall $=48/(48+2)=0,96$, tương đương **96,00%**.
+- F1-score $=2\cdot48/(2\cdot48+1+2)\approx0,9697$, tương đương **96,97%**.
+
+Như vậy, trong 50 ca CKD của tập kiểm thử, mô hình nhận diện 48 ca và bỏ sót 2 ca. Đây là kết quả thực nghiệm trên tập dữ liệu nhỏ, không phải bảo đảm hiệu năng lâm sàng.
+
+Metadata cũng ghi nhận đánh giá 5-fold StratifiedKFold của pipeline hiện tại: Recall trung bình **98,50% ± 1,22 điểm phần trăm**, Accuracy trung bình **97,81% ± 0,77 điểm phần trăm** và ROC-AUC trung bình **0,9988 ± 0,0012**. Đây là số liệu được ghi trong metadata; khi thay mô hình hoặc dữ liệu, cần tính lại và cập nhật metadata.
+
+## 7. Diễn giải kết quả và giới hạn XAI
+
+Ứng dụng có hai dạng thông tin giải thích:
+
+1. **Độ quan trọng đặc trưng toàn cục:** Random Forest cung cấp mức độ quan trọng theo impurity trong tập cây. Metadata hiện liệt kê năm đặc trưng đầu: `hemo` (22,45%), `pcv` (20,22%), `sc` (9,51%), `htn_yes` (7,98%) và `rc` (7,75%).
+2. **Diễn giải theo hồ sơ:** `ClinicalXAIExplainer` đối chiếu một số đầu vào với các ngưỡng tham khảo được khai báo trong `src/config.py`, tổng hợp yếu tố nguy cơ/bảo vệ và tính eGFR tham khảo.
+
+Các ghi chú theo ngưỡng là **quy tắc hỗ trợ diễn giải**, không phải lời giải thích nhân quả cho xác suất mà Random Forest tạo ra. Độ quan trọng impurity cũng không chứng minh quan hệ nhân quả; dự án không sử dụng SHAP hoặc LIME.
+
+Mã nguồn tính eGFR theo dạng MDRD rút gọn:
+
+$$
+\text{eGFR} =
+175 \times \text{SCr}^{-1.154}
+\times \text{Age}^{-0.203}
+\times
+\begin{cases}
+0.742, & \text{nếu giới tính là nữ}\\
+1, & \text{trường hợp khác}
+\end{cases}
+$$
+
+Đây là giá trị ước tính phục vụ minh họa. Chẩn đoán CKD cần đánh giá lâm sàng và các tiêu chí chuyên môn; không thể kết luận chỉ từ dự đoán của mô hình hoặc một phép tính eGFR trong ứng dụng.
+
+## 8. Ứng dụng và API
+
+`src/app.py` khởi tạo máy chủ Flask, nạp mô hình và phục vụ giao diện trong `templates/` cùng tài nguyên `static/`. Hồ sơ demo được lưu trong SQLite tại `data/patients.db`; danh sách ban đầu đọc từ `data/patients_seed.json`.
+
+| Phương thức | Endpoint | Chức năng |
+| :--- | :--- | :--- |
+| `GET` | `/` | Giao diện web |
+| `GET` | `/api/health` | Trạng thái máy chủ và mô hình |
+| `GET` | `/api/benchmarks` | Các khoảng tham chiếu đã cấu hình |
+| `GET` | `/api/dataset` | Truy vấn, tìm kiếm, lọc và phân trang dữ liệu |
+| `GET`, `POST` | `/api/patients` | Liệt kê hoặc thêm hồ sơ |
+| `PUT`, `DELETE` | `/api/patients/<mrn>` | Cập nhật hoặc xóa hồ sơ |
+| `POST` | `/api/predict` | Nhận JSON đặc trưng và trả kết quả dự đoán |
+
+Ví dụ gửi một hồ sơ minh họa tới API dự đoán trong PowerShell:
+
+```powershell
+$payload = @{
+    age = 45; bp = 80; bgr = 121; bu = 36; sc = 1.2
+    sod = 140; pot = 4.5; hemo = 14.5; pcv = 44; wc = 7800; rc = 5.2
+    sg = "1.020"; al = "0.0"; su = "0.0"
+    rbc = "normal"; pc = "normal"; pcc = "notpresent"; ba = "notpresent"
+    htn = "no"; dm = "no"; cad = "no"; appet = "good"; pe = "no"; ane = "no"
+    gender = "male"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+    -Uri "http://127.0.0.1:5000/api/predict" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $payload
 ```
 
-Notebook thực nghiệm cũng dùng cùng bộ thư viện trên. Mở notebook bằng Jupyter:
-```bash
-python -m notebook notebooks/Kidney_Disease_EDA_and_Modeling.ipynb
+Đây chỉ là dữ liệu giả lập. Không gửi thông tin định danh hoặc dữ liệu sức khỏe thật vào ứng dụng demo; mã nguồn hiện tại không được mô tả như một hệ thống sản xuất có cơ chế bảo mật y tế.
+
+## 9. Cài đặt và chạy demo
+
+### 9.1. Yêu cầu
+
+- Python **3.10 trở lên**.
+- `pip`.
+- CSV tại `DatasetForProject/MLDataset/kidney_disease.csv` hoặc bản dự phòng `data/kidney_disease.csv`.
+- Mô hình `models/kidney_disease_pipeline.joblib` và hồ sơ mẫu `data/patients_seed.json`.
+
+Artifact Joblib hiện có được tạo bằng **scikit-learn 1.8.0**. Nên dùng đúng phiên bản này để tránh cảnh báo không tương thích khi nạp mô hình. `requirements.txt` giữ ràng buộc phiên bản tổng quát; lệnh dưới đây ghim phiên bản tương ứng với artifact.
+
+### 9.2. Windows PowerShell
+
+Chạy tại thư mục gốc dự án, nơi có `requirements.txt`:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt "scikit-learn==1.8.0"
+.\.venv\Scripts\python.exe src\app.py
 ```
 
-Nếu thiếu dữ liệu cục bộ, ứng dụng/notebook có thể tải dữ liệu qua KaggleHub; khi đó cần kết nối Internet.
+Sau khi thấy thông báo máy chủ khởi động, mở [http://127.0.0.1:5000](http://127.0.0.1:5000). Kiểm tra `/api/health`; trường `model_loaded` cần là `true`. Dừng ứng dụng bằng `Ctrl+C`.
 
-### 3.2. Khởi chạy Ứng dụng Web Lâm sàng
+### 9.3. Linux/macOS
+
+Tại thư mục gốc dự án:
+
 ```bash
-# Khởi động máy chủ Flask
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt "scikit-learn==1.8.0"
 python src/app.py
 ```
-Sau đó truy cập trình duyệt tại địa chỉ: **`http://localhost:5000`**
 
-- Giao diện hỗ trợ điền đầy đủ **24 thông số lâm sàng** chia làm 3 nhóm trực quan.
-- Có sẵn danh sách tiếp nhận 5 bệnh nhân và bảng **Dataset Explorer 400 ca** để nạp phân tích 1-click.
-- Xem bảng thông tin thành viên và phân công nhiệm vụ ngay tại menu bên trái hoặc chân trang.
-- Hiển thị nhãn chẩn đoán, thanh đo phần trăm xác suất rủi ro, khối giải trình y khoa XAI và xuất phiếu khám bệnh A4.
+### 9.4. Nếu thiếu mô hình
 
-### 3.3. Chạy Toàn bộ Bộ Kiểm thử Tự động (Unit Test Suites)
-```bash
-# Chạy toàn bộ 17 ca kiểm thử đơn vị tự động trong thư mục test/
-python -B -m unittest discover -s test -p "MainTest_*.py" -v
+Ứng dụng gọi `CKDPredictor.load_model()` khi khởi tạo. Nếu không nạp được artifact, `src/app.py` sẽ thử huấn luyện và lưu mô hình từ CSV. Để quá trình này hoạt động, cần có dữ liệu ở một trong hai đường dẫn nêu trên và môi trường đã cài đủ thư viện.
+
+## 10. Chạy notebook và lưu ý về artifact
+
+Notebook thực nghiệm nằm tại `notebooks/Kidney_Disease_EDA_and_Modeling.ipynb`. Mở bằng:
+
+```powershell
+.\.venv\Scripts\python.exe -m notebook notebooks\Kidney_Disease_EDA_and_Modeling.ipynb
 ```
 
----
+Notebook phục vụ khảo sát và thử nghiệm thuật toán. Mã ứng dụng trong `src/model_logic.py` dùng cấu hình Random Forest đã nêu ở mục 5; phần tinh chỉnh trong notebook có thể tìm được cấu hình khác. Ô lưu mô hình trong notebook cũng ghi vào `models/kidney_disease_pipeline.joblib`, vì vậy chạy ô đó có thể **ghi đè artifact mà ứng dụng đang dùng**. Sau khi thay artifact, cần chạy lại kiểm thử ứng dụng và cập nhật `models/model_metadata.json` để hai tệp không mô tả hai mô hình khác nhau.
 
-## 4. BỘ HỒ SƠ TÀI LIỆU HỌC THUẬT (MARKDOWN)
+Khi sửa code hoặc dữ liệu, hãy khởi động lại kernel và chạy notebook từ đầu để làm mới các bảng, biểu đồ và kết quả đã lưu.
 
-Toàn bộ các bản báo cáo học thuật chuyên sâu đáp ứng chuẩn đầu ra môn học CLO1, CLO2, CLO3, CLO4 được lưu tại thư mục [`markdown/`](file:///e:/15DHKHDL03/2026-2027/HKI_26_27/MachineLearning/Final_Project/markdown):
+## 11. Kiểm thử
 
-- **[markdown/README.md](file:///e:/15DHKHDL03/2026-2027/HKI_26_27/MachineLearning/Final_Project/markdown/README.md)**: Bảng ma trận đối chiếu ánh xạ 100% tiêu chí Rubric chấm thi 10 điểm của HUIT.
-- **[01_Bao_Cao_Kich_Thuoc_Ly_Thuyet_Toan_Hoc.md](file:///e:/15DHKHDL03/2026-2027/HKI_26_27/MachineLearning/Final_Project/markdown/01_Bao_Cao_Kich_Thuoc_Ly_Thuyet_Toan_Hoc.md)**: Báo cáo ma trận kích thước, công thức toán học 6 thuật toán, PCA/LDA và **ví dụ tính toán bằng tay (Hand Calculation)** chi tiết cho $k$-NN, Naïve Bayes, Gini Tree.
-- **[02_Bao_Cao_Thiet_Ke_Va_Quy_Trinh_8_Buoc.md](file:///e:/15DHKHDL03/2026-2027/HKI_26_27/MachineLearning/Final_Project/markdown/02_Bao_Cao_Thiet_Ke_Va_Quy_Trinh_8_Buoc.md)**: Quy trình 8 bước phát triển dự án Máy học theo chuẩn Trường Đại Học Công Nghệ Thông Tin(UIT) - Đại Học Quốc Gia Thành Phố Hồ Chí Minh(VNUHCM), **4 câu hỏi bắt buộc của Bước 7**, phân tích lỗi chuyên sâu (*Error Analysis*) trên 3 ca bệnh án cụ thể, kế hoạch nhóm 15 tuần.
-- **[03_Cau_Truc_Thu_Muc_Va_Kien_Truc_He_Thong.md](file:///e:/15DHKHDL03/2026-2027/HKI_26_27/MachineLearning/Final_Project/markdown/03_Cau_Truc_Thu_Muc_Va_Kien_Truc_He_Thong.md)**: Sơ đồ kiến trúc 3 tầng, Activity Diagram, Sequence Diagram, Class Diagram và hợp đồng giao tiếp API.
-- **[04_Huong_Dan_Ky_Thuat_Lap_Trinh_Sach_3_Tang.md](file:///e:/15DHKHDL03/2026-2027/HKI_26_27/MachineLearning/Final_Project/markdown/04_Huong_Dan_Ky_Thuat_Lap_Trinh_Sach_3_Tang.md)**: Hướng dẫn Clean Code, mã nguồn Web 24 trường lâm sàng, bộ test tự động và cẩm nang câu hỏi phản biện bảo vệ đồ án.
-- **[05_Kich_Ban_Thuyet_Trinh_Va_Slide_Bao_Ve.md](file:///e:/15DHKHDL03/2026-2027/HKI_26_27/MachineLearning/Final_Project/markdown/05_Kich_Ban_Thuyet_Trinh_Va_Slide_Bao_Ve.md)**: Kịch bản thuyết trình từng phút (12-14 phút), phân vai 5 thành viên nhóm và cấu trúc chi tiết 14 slide bảo vệ đồ án trước Hội đồng chấm thi.
-- **[06_Bao_Cao_Giai_Thich_Toan_Bo_Bieu_Do_Output.md](file:///e:/15DHKHDL03/2026-2027/HKI_26_27/MachineLearning/Final_Project/markdown/06_Bao_Cao_Giai_Thich_Toan_Bo_Bieu_Do_Output.md)**: Báo cáo giải thích chi tiết toàn bộ 10 biểu đồ output y khoa và học máy (Missing Values, EDA, ROC Curves, Confusion Matrix, Feature Importance, PCA).
+Từ thư mục gốc dự án, chạy toàn bộ các kiểm thử trong `test/`:
+
+```powershell
+.\.venv\Scripts\python.exe -B -m unittest discover -s test -p "MainTest_*.py" -v
+```
+
+Bộ kiểm thử hiện bao gồm các nhóm:
+
+- Làm sạch dữ liệu, chia tập phân tầng, kiểm toán trùng lặp/cột hằng số và pipeline tiền xử lý.
+- Chỉ số mô hình trên tập kiểm thử.
+- Các quy tắc giải thích XAI.
+- Kiểm tra trường hợp thiếu dữ liệu đầu vào.
+- API, quản lý hồ sơ bệnh nhân, khoảng tham chiếu lâm sàng và dữ liệu khám phá.
+
+## 12. Cấu trúc thư mục
+
+```text
+.
+├── DatasetForProject/MLDataset/kidney_disease.csv
+├── data/
+│   ├── kidney_disease.csv
+│   ├── patients_seed.json
+│   └── patients.db
+├── models/
+│   ├── kidney_disease_pipeline.joblib
+│   └── model_metadata.json
+├── notebooks/
+│   └── Kidney_Disease_EDA_and_Modeling.ipynb
+├── src/
+│   ├── app.py
+│   ├── config.py
+│   ├── data_loader.py
+│   ├── model_logic.py
+│   └── xai_explainer.py
+├── static/
+├── templates/
+├── test/
+└── requirements.txt
+```
+
+## 13. Giới hạn và hướng phát triển
+
+1. **Quy mô dữ liệu:** 400 bản ghi là quy mô nhỏ; kết quả trên một lần chia có thể biến động và chưa chứng minh khả năng tổng quát hóa.
+2. **Đánh giá ngoài mẫu:** Cần kiểm định trên bộ dữ liệu độc lập, nhiều cơ sở và quần thể khác trước khi cân nhắc ứng dụng thực tế.
+3. **Dữ liệu thiếu:** Median/mode imputation thuận tiện cho pipeline nhưng có thể làm giảm thông tin và không thay thế việc đo xét nghiệm.
+4. **Ngưỡng quyết định:** Ngưỡng 0,50 được cấu hình trong ứng dụng; cần đánh giá hiệu chỉnh xác suất và chi phí lâm sàng trước khi thay đổi.
+5. **Giải thích:** Feature importance và các quy tắc trong `ClinicalXAIExplainer` không phải bằng chứng nhân quả hay giải thích cục bộ đã được kiểm định.
+6. **Bảo mật:** Ứng dụng hiện dành cho demo cục bộ, không nên mở ra Internet hoặc nhập dữ liệu nhận dạng bệnh nhân thật.
+
+Hướng phát triển phù hợp gồm kiểm định ngoài mẫu, phân tích lỗi theo lớp, hiệu chỉnh ngưỡng theo mục tiêu sàng lọc, cải thiện kiểm soát dữ liệu thiếu và kiểm tra giải thích với chuyên gia y tế.
+
+## 14. Tham khảo mã nguồn
+
+- Cấu hình đặc trưng, đường dẫn và ngưỡng: [`src/config.py`](src/config.py)
+- Nạp, làm sạch và chia dữ liệu: [`src/data_loader.py`](src/data_loader.py)
+- Huấn luyện, nạp mô hình và dự đoán: [`src/model_logic.py`](src/model_logic.py)
+- Diễn giải và đối chiếu đặc trưng: [`src/xai_explainer.py`](src/xai_explainer.py)
+- Máy chủ Flask và API: [`src/app.py`](src/app.py)
+- Thực nghiệm: [`notebooks/Kidney_Disease_EDA_and_Modeling.ipynb`](notebooks/Kidney_Disease_EDA_and_Modeling.ipynb)
